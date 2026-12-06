@@ -321,12 +321,23 @@ function pShorts(){
    return `<div class="card"><h2>${n}요일 ${pill(ST[sh.render]?sh.render:"wait")}</h2><div style="font-weight:600;margin-bottom:6px">${esc(sh.title||"제목 미정")}</div><dl class="kv"><dt>원본 클립</dt><dd>${cl?`${pill("ok","있음")} ${fmt(cl.size)}`:pill("wait","없음")}</dd><dt>쇼츠 파일</dt><dd>${f?`${pill("ok","있음")} ${fmt(f.size)}`:pill("wait","아직 없음")}</dd><dt>승인</dt><dd>${pill(ST[sh.ok]?sh.ok:"wait")}</dd><dt>유튜브</dt><dd>${pill(ST[sh.yt]?sh.yt:"wait")}${n==="월"?" 즉시 게시":" 08:00 예약"}</dd></dl></div>`}).join("")}</div>`;
 }
 /* ====== 페이지: 게시 글 ====== */
+let postDay="";
 function pPosts(){
   const W=(POSTS.weeks||{})[cur]||null,ov=ls.get("rw_post",{});
   if(!W)return `<div class="card"><h2>게시 글</h2><div class="empty">${esc(cur)} 주차 게시 글이 아직 없습니다. 쇼츠 제작 후 Claude가 채웁니다.</div></div>`;
-  const box=(id,label,text,st,extra)=>{const k=cur+"/"+id,s2=ov[k]||st;return `<div style="border-top:1px solid var(--line,#e5e0d4);padding:10px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${label}</b>${pill(s2==="done"?"done":"wait",s2==="done"?"게시함":"대기")}<span class="muted" style="font-size:12px">${esc(extra||"")}</span><span style="flex:1"></span><button class="btn" data-copy="${esc(text).replace(/"/g,"&quot;")}">복사</button><button class="btn" data-post="${k}">${s2==="done"?"대기로":"게시함 표시"}</button></div><pre style="white-space:pre-wrap;word-break:keep-all;margin:8px 0 0;font:inherit;font-size:13px;line-height:1.55;max-height:220px;overflow:auto">${esc(text)}</pre></div>`};
-  return DAYS.map(([k,n])=>{const d=W[k];if(!d)return"";return `<div class="card" style="margin-bottom:14px"><h2>${n}요일 <small>${(S.shorts||{})[k]?esc(S.shorts[k].title||""):""}</small></h2>
-   ${box(k+"/yt","유튜브 제목",d.yt.title,d.yt.st,d.yt.when)}${box(k+"/ytd","유튜브 설명",d.yt.desc,d.yt.st,"")}${box(k+"/ig","인스타그램 캡션",d.ig.caption,d.ig.st,"직접 게시")}${box(k+"/th","스레드 본문",d.th.text,d.th.st,"직접 게시, 링크는 답글")}</div>`}).join("")+`<div class="muted" style="font-size:12.5px">게시함 표시는 이 브라우저에만 저장됩니다. 유튜브는 Claude가 등록할 때 반영합니다.</div>`;
+  if(!W[postDay])postDay=DAYS.find(([k])=>W[k])[0];
+  const stOf=(k,id,def)=>ov[cur+"/"+k+"/"+id]||def;
+  const dayDone=k=>{const d=W[k];return [stOf(k,"yt",d.yt.st),stOf(k,"ig",d.ig.st),stOf(k,"th",d.th.st)].filter(x=>x==="done").length};
+  const tabs=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">${DAYS.filter(([k])=>W[k]).map(([k,n])=>`<button class="btn ${postDay===k?"pri":""}" data-pday="${k}">${n}요일 <small style="opacity:.8">${dayDone(k)}/3</small></button>`).join("")}</div>`;
+  const d=W[postDay],k=postDay;
+  const box=(id,label,text,st,extra,tall)=>{const s2=stOf(k,id,st),key=cur+"/"+k+"/"+id;return `<div class="card" style="margin:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${label}</b>${pill(s2==="done"?"done":"wait",s2==="done"?"게시함":"대기")}<span style="flex:1"></span><button class="btn" data-copy="${esc(text).replace(/"/g,"&quot;")}">복사</button><button class="btn" data-post="${key}">${s2==="done"?"대기로":"게시함 표시"}</button></div>${extra?`<div class="muted" style="font-size:12px;margin-top:4px">${esc(extra)}</div>`:""}<pre style="white-space:pre-wrap;word-break:keep-all;margin:10px 0 0;font:inherit;font-size:13.5px;line-height:1.6;${tall?"min-height:150px;max-height:300px;overflow:auto":""}">${esc(text)}</pre></div>`};
+  return tabs+`<div style="font-weight:600;margin-bottom:10px">${esc(((S.shorts||{})[k]||{}).title||"")}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start">
+   ${box("yt","유튜브",d.yt.title,d.yt.st,d.yt.when)}
+   ${box("ytd","유튜브 설명",d.yt.desc,d.yt.st,"",true)}
+   ${box("ig","인스타그램 캡션",d.ig.caption,d.ig.st,"직접 게시",true)}
+   ${box("th","스레드 본문",d.th.text,d.th.st,"직접 게시, 링크는 답글",true)}</div>
+  <div class="muted" style="font-size:12.5px;margin-top:12px">게시함 표시는 이 브라우저에만 저장됩니다. 유튜브는 Claude가 등록할 때 반영합니다.</div>`;
 }
 /* ====== 페이지: 계정 ====== */
 function pAcct(){
@@ -418,6 +429,7 @@ function route(){
   document.querySelectorAll("[data-lane]").forEach(b=>b.onclick=()=>{laneView=b.dataset.lane==="1";route()});
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editAcct(b.dataset.edit));
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=e=>{e.preventDefault();copyText(b.dataset.copy)});
+  document.querySelectorAll("[data-pday]").forEach(b=>b.onclick=()=>{postDay=b.dataset.pday;route()});
   document.querySelectorAll("[data-post]").forEach(b=>b.onclick=()=>{const o=ls.get("rw_post",{});o[b.dataset.post]=o[b.dataset.post]==="done"?"wait":"done";ls.set("rw_post",o);route()});
   const ea=$("exp-acc");if(ea)ea.onclick=()=>copyText(JSON.stringify(ls.get("rw_acc",{}),null,1));
   const ra=$("rst-acc");if(ra)ra.onclick=()=>{localStorage.removeItem("rw_acc");route()};

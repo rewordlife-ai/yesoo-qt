@@ -21,6 +21,7 @@ h1,h2,h3{margin:0}button,input,select,textarea{font:inherit;color:inherit}a{colo
 .nav a:hover{background:var(--sidehi)}.nav a.on{background:var(--acc);color:#fff;font-weight:600}
 .nav .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.16);padding:0 7px;border-radius:99px}
 .nav .cnt.hot{background:var(--run);color:#111}
+.sf{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:11.5px;line-height:1.45}.sf b{font-weight:600;color:#fff;white-space:nowrap}.sf span{text-align:right;font-variant-numeric:tabular-nums}.sf i{grid-column:1/3;font-style:normal;opacity:.6;margin-bottom:5px;font-size:11px}
 .sidefoot{margin-top:auto;font-size:12px;opacity:.85;padding:10px 8px;border-top:1px solid rgba(255,255,255,.1)}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pl 2s infinite}.dot.off{background:var(--bad);animation:none}
 @keyframes pl{50%{opacity:.35}}
@@ -100,7 +101,7 @@ th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}tr:last-c
   <aside class="side" id="side">
     <div class="brand"><div class="logo">R</div><div><b>RewordLife</b><span>예수중앙교회 종합현황판</span></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="sidefoot"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span class="dot" id="ldot"></span><b id="live" style="font-weight:600">연결 중</b><button id="refresh" class="btn sm" style="margin-left:auto;background:transparent;color:inherit;border-color:rgba(255,255,255,.25)">새로고침</button></div><div id="live2" style="line-height:1.7;opacity:.8"></div></div>
+    <div class="sidefoot"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span class="dot" id="ldot"></span><b id="live" style="font-weight:600">연결 중</b><button id="refresh" class="btn sm" style="margin-left:auto;background:transparent;color:inherit;border-color:rgba(255,255,255,.25)">새로고침</button></div><div id="live2"></div></div>
   </aside>
   <div class="main">
     <div class="top">
@@ -530,7 +531,12 @@ function fillWeeks(){const W=vweeks().map(w=>w.week).concat(Object.keys(POSTS.we
   $("wk").innerHTML=U.map(w=>{const v=vweeks().find(x=>x.week===w);return `<option value="${w}">${w}${v?" · "+esc(v.title):""}</option>`}).join("");$("wk").value=cur}
 function tickFoot(){const k=kd(Date.now());$("clock").textContent=`${k.m}/${k.d} (${"일월화수목금토"[k.wd]}) ${hm(Date.now())}`;
   $("ldot").className="dot"+(syncOk?"":" off");$("live").textContent=syncOk?"서버 연결됨":"연결 끊김";
-  $("live2").innerHTML=`버튼·상태 ${lastSync?hm(lastSync):"-"} <span style="opacity:.7">(자동)</span><br>유튜브 목록 ${ytAt?hm(ytAt)+" · 공개 "+(YT.items||[]).length+"편":"-"}<br>현황 파일 ${filesAt?hm(filesAt):"-"}<br>PC 폴더 ${esc(PC.scanned||"-")}`}
+  const ytN=(YT.items||[]).length,reg=DAYS.filter(([d])=>mark(d,"yt")==="done").length;
+  $("live2").innerHTML=`<div class="sf">
+   <b>등록·게시 표시</b><span>${lastSync?hm(lastSync):"-"}</span><i>자동 ${opt("interval",15)}초 · 유튜브 등록 ${reg}/6</i>
+   <b>유튜브 공개 목록</b><span>${ytAt?hm(ytAt):"-"}</span><i>새로고침 때 · 공개 ${ytN}편 (예약 영상은 안 보임)</i>
+   <b>쇼츠·게시 글 파일</b><span>${filesAt?hm(filesAt):"-"}</span><i>새로고침 때 · Claude가 올릴 때 바뀜</i>
+   <b>PC 폴더</b><span>${esc(String(PC.scanned||"-").slice(5).replace("-","/"))}</span><i>Claude가 PC를 확인한 시각</i></div>`}
 let filesAt=0;
 async function refreshAll(){const b=$("refresh");b.disabled=true;b.textContent="갱신 중";await Promise.all([pullFiles(),pullState(),pullYT()]);fillWeeks();render();tickFoot();b.disabled=false;b.textContent="새로고침";toast("새로 불러왔습니다")}
 let t1,t2,t3;

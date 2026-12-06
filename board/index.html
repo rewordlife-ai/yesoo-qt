@@ -474,7 +474,7 @@ function toast(m){const d=document.createElement("div");d.textContent=m;d.style.
 function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("복사했습니다"),()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("복사했습니다")}catch(e){}a.remove()})}
 /* ===== 라우터 ===== */
 const VIEW={dash:pDash,flow:pFlow,video:pVideo,shorts:pShorts,qt:pQT,sns:pSNS,acct:pAcct,set:pSet,log:pLog};
-function route(){const h=(location.hash||"#dash").slice(1).split("/");return {p:VIEW[h[0]]?h[0]:"dash",a:h[1]||""}}
+function route(){const h=(location.hash||"#dash").slice(1).split("/");let x=h[1]||"";try{x=decodeURIComponent(x)}catch(e){}return {p:VIEW[h[0]]?h[0]:"dash",a:x}}
 function badge(p){if(p==="dash"){const n=todos().filter(t=>t.c!=="wait").length;return n?`<span class="cnt hot">${n}</span>`:""}
   if(p==="shorts"){const n=DAYS.filter(([k])=>okSt(k)!=="done"&&shortFile(k)).length;return n?`<span class="cnt hot">${n}</span>`:""}
   if(p==="sns"){const n=DAYS.reduce((a,[k])=>a+["yt","ig","th"].filter(x=>["bad","run"].includes(pst(k,x).s)).length,0);return n?`<span class="cnt hot">${n}</span>`:""}

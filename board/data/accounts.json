@@ -1,0 +1,207 @@
+{
+ "note": "비밀번호는 저장하지 않습니다. 대신 로그인 ID, 쓰이는 기능, 복구 방법, 공식 재설정 링크를 관리합니다.",
+ "accounts": [
+  {
+   "id": "claude",
+   "name": "Claude",
+   "icon": "C",
+   "role": "기능 구현·제작·PC 제어 (대부분의 작업)",
+   "login": "midiro.i2l@gmail.com",
+   "plan": "유료",
+   "items": [
+    {
+     "k": "프로젝트",
+     "v": "00_Lord"
+    },
+    {
+     "k": "사용 위치",
+     "v": "QT 웹, 이북, 쇼츠 제작, PC 제어, 월요일 새벽 작업"
+    }
+   ],
+   "pw": "비밀번호 관리자",
+   "state": "ok",
+   "memo": "이 계정으로 기능을 만들고, GitHub·Cloudflare는 reword.life 쪽을 씀",
+   "who": "Claude",
+   "uses": [
+    "QT 웹·이북 제작",
+    "쇼츠 6편 제작",
+    "PC 제어",
+    "월요일 새벽 작업"
+   ],
+   "loginUrl": "https://claude.ai/login",
+   "resetUrl": "https://claude.ai/login",
+   "recovery": "이메일 인증 링크(비밀번호 없이 로그인)"
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "icon": "G",
+   "role": "웹큐티·현황판 소스 보관 → 자동 배포",
+   "login": "rewordlife-ai (reword.life@gmail.com)",
+   "plan": "무료",
+   "items": [
+    {
+     "k": "저장소",
+     "v": "rewordlife-ai/yesoo-qt (웹큐티·현황판)"
+    },
+    {
+     "k": "저장소",
+     "v": "rewordlife-ai/reword-dashboard (운영판)"
+    },
+    {
+     "k": "다른 계정",
+     "v": "midiro70(예전 저장소), midiroi2l-star(별개 신규)"
+    }
+   ],
+   "pw": "비밀번호 관리자",
+   "state": "ok",
+   "memo": "Chrome에 로그인돼 있어 Claude가 업로드함",
+   "who": "Claude",
+   "uses": [
+    "웹큐티·현황판 파일 업로드",
+    "자동 배포 원본"
+   ],
+   "loginUrl": "https://github.com/login",
+   "resetUrl": "https://github.com/password_reset",
+   "recovery": "가입 이메일 reword.life@gmail.com으로 재설정 메일"
+  },
+  {
+   "id": "cf",
+   "name": "Cloudflare",
+   "icon": "☁",
+   "role": "웹 배포(Pages), 접근 보호(Access)",
+   "login": "reword.life@gmail.com",
+   "plan": "무료",
+   "items": [
+    {
+     "k": "프로젝트",
+     "v": "yesoo-qt → https://yesoo-qt.pages.dev/"
+    },
+    {
+     "k": "프로젝트",
+     "v": "reword-dashboard → https://reword-dashboard.pages.dev (ADMIN_CODE는 비밀 값)"
+    },
+    {
+     "k": "현황판",
+     "v": "https://yesoo-qt.pages.dev/board/"
+    }
+   ],
+   "pw": "비밀번호 관리자",
+   "state": "ok",
+   "memo": "이 Chrome의 첫 Cloudflare 계정은 Midiro.i2l 계정(별개)이라 혼동 주의",
+   "who": "Claude",
+   "uses": [
+    "웹 배포(Pages)",
+    "접근 보호(Access)"
+   ],
+   "loginUrl": "https://dash.cloudflare.com/login",
+   "resetUrl": "https://dash.cloudflare.com/forgot-password",
+   "recovery": "가입 이메일 reword.life@gmail.com으로 재설정 메일"
+  },
+  {
+   "id": "youtube",
+   "name": "YouTube (RewordLife)",
+   "icon": "▶",
+   "role": "쇼츠 게시, 스튜디오 예약 업로드",
+   "login": "reword.life@gmail.com",
+   "plan": "-",
+   "items": [
+    {
+     "k": "채널",
+     "v": "RewordLife"
+    },
+    {
+     "k": "게시 규칙",
+     "v": "월 즉시, 화~토 08:00 예약"
+    }
+   ],
+   "pw": "비밀번호 관리자 / 본인 인증은 사용자가 직접",
+   "state": "ok",
+   "memo": "Claude가 Chrome으로 스튜디오 조작. 로그인·인증은 사용자",
+   "who": "Claude·사용자",
+   "uses": [
+    "쇼츠 예약 업로드(Claude)",
+    "로그인·본인 인증(사용자)"
+   ],
+   "loginUrl": "https://studio.youtube.com",
+   "resetUrl": "https://accounts.google.com/signin/recovery",
+   "recovery": "구글 계정 복구(복구 이메일·전화)"
+  },
+  {
+   "id": "insta",
+   "name": "Instagram",
+   "icon": "◎",
+   "role": "릴스·카드뉴스 게시 (수동)",
+   "login": "",
+   "plan": "-",
+   "items": [
+    {
+     "k": "계정명",
+     "v": ""
+    }
+   ],
+   "pw": "",
+   "state": "todo",
+   "memo": "공식 API 연결 전까지 사용자가 직접 올림. 계정 정보 입력 필요",
+   "who": "사용자",
+   "uses": [
+    "릴스·카드뉴스 직접 게시"
+   ],
+   "loginUrl": "https://www.instagram.com/accounts/login/",
+   "resetUrl": "https://www.instagram.com/accounts/password/reset/",
+   "recovery": ""
+  },
+  {
+   "id": "threads",
+   "name": "Threads",
+   "icon": "@",
+   "role": "본문 글 게시 (수동)",
+   "login": "",
+   "plan": "-",
+   "items": [
+    {
+     "k": "계정명",
+     "v": ""
+    }
+   ],
+   "pw": "",
+   "state": "todo",
+   "memo": "공식 API 연결 전까지 사용자가 직접 올림. 계정 정보 입력 필요",
+   "who": "사용자",
+   "uses": [
+    "본문 글 직접 게시"
+   ],
+   "loginUrl": "https://www.threads.net/login",
+   "resetUrl": "https://www.instagram.com/accounts/password/reset/",
+   "recovery": "인스타그램 계정으로 로그인"
+  },
+  {
+   "id": "redmine",
+   "name": "Redmine",
+   "icon": "R",
+   "role": "일감·이슈 관리",
+   "login": "",
+   "plan": "-",
+   "items": [
+    {
+     "k": "주소",
+     "v": ""
+    },
+    {
+     "k": "프로젝트",
+     "v": ""
+    }
+   ],
+   "pw": "",
+   "state": "todo",
+   "memo": "사용 계획이 정해지면 입력",
+   "who": "사용자",
+   "uses": [
+    "일감·이슈 관리"
+   ],
+   "loginUrl": "",
+   "resetUrl": "",
+   "recovery": ""
+  }
+ ]
+}

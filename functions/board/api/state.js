@@ -10,7 +10,7 @@ const RULES=[
  [new RegExp(`^step:${W}\\/(find|dl|stt|split|qt|shorts|copy)$`),v=>v===""||(v&&["done","run","wait","bad"].includes(v.s)&&String(v.note||"").length<=200)],
  [/^now$/,v=>v===""||(v&&String(v.msg||"").length<=200&&String(v.who||"").length<=20)],
  [/^acc:[a-z0-9_-]{1,20}$/,v=>v===""||(v&&typeof v==="object"&&JSON.stringify(v).length<=3000)],
- [/^cfg$/,v=>v&&typeof v==="object"&&!Array.isArray(v)&&JSON.stringify(v).length<=5000],
+ [/^cfg$/,v=>v===""||v&&typeof v==="object"&&!Array.isArray(v)&&JSON.stringify(v).length<=5000],
  [new RegExp(`^vid:${W}$`),v=>v===""||(v&&typeof v==="object"&&JSON.stringify(v).length<=3000)]
 ];
 export async function onRequest({request,env}){

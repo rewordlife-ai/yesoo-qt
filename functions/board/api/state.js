@@ -11,7 +11,7 @@ export async function onRequest({request,env}){
   if(!o||new URL(o).host!==h)return J({error:"origin"},403);
   let b;try{b=await request.json()}catch(e){return J({error:"json"},400)}
   const k=String(b.k||""),v=b.v;
-  if(!/^\d{4}-\d\d-\d\d\/(mon|tue|wed|thu|fri|sat)\/(yt|ytd|ig|th)$/.test(k)||!["done","wait"].includes(v))return J({error:"값 형식"},400);
+  if(!/^\d{4}-\d\d-\d\d\/(mon|tue|wed|thu|fri|sat)\/(yt|ytd|ig|th)$/.test(k)||!["done","wait","ready"].includes(v))return J({error:"값 형식"},400);
   st.post[k]=v;st.updated=new Date().toISOString();
   (st.log=st.log||[]).unshift({t:st.updated,k,v});st.log=st.log.slice(0,200);
   await kv.put("state",JSON.stringify(st));

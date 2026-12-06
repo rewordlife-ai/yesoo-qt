@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주간 제작 진행 보드</title>
+<style>
+/* 레이아웃: 상단 요약 → 12단계 타임라인(왼쪽 줄무늬로 상태) → 요일별 쇼츠 6편 표 → 기록 */
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1b2430;--mute:#677385;--line:#dde3ea;--acc:#1f6f78;--ok:#2e8b57;--run:#d98a00;--wait:#9aa6b5;--bad:#c0392b;--okbg:#e6f4ec;--runbg:#fdf1d9;--waitbg:#eef1f5;--badbg:#fbe5e2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--ink:#e6ebf1;--mute:#93a0b1;--line:#2a3643;--acc:#5cc3cf;--ok:#52c283;--run:#f0b23a;--wait:#6d7b8d;--bad:#ef6a5b;--okbg:#17362a;--runbg:#3b3014;--waitbg:#222d39;--badbg:#42211d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--ink:#e6ebf1;--mute:#93a0b1;--line:#2a3643;--acc:#5cc3cf;--ok:#52c283;--run:#f0b23a;--wait:#6d7b8d;--bad:#ef6a5b;--okbg:#17362a;--runbg:#3b3014;--waitbg:#222d39;--badbg:#42211d;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;padding:0 0 48px}
+h1,h2{text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header.top{padding:26px 0 18px}
+.eyebrow{font-size:12px;letter-spacing:.04em;color:var(--mute)}
+h1{font-size:26px;line-height:1.25;margin-top:4px}
+.sub{color:var(--mute);margin-top:6px}
+.livebar{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-top:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.tile span{font-size:12px;color:var(--mute)}
+.bar{height:8px;background:var(--waitbg);border-radius:6px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .6s}
+.now{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--runbg);border:1px solid var(--run)}
+.now small{color:var(--mute);display:block;font-size:12px}
+@media(max-width:640px){.sum{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header class="top"><div class="wrap">
+  <div class="eyebrow" id="week">주차 불러오는 중</div>
+  <h1 id="ttl">주간 제작 진행 보드</h1>
+  <div class="sub">월요일 새벽부터 승인까지, 단계마다 지금 어디인지 보여 줍니다.</div>
+  <div class="livebar"><span class="dot"></span><span id="upd">연결 중</span><span>&nbsp;· 20초마다 자동 갱신</span></div>
+  <div class="sum">
+    <div class="tile"><b id="n-done">0</b><span>완료한 단계</span></div>
+    <div class="tile"><b id="n-run">0</b><span>진행 중</span></div>
+    <div class="tile"><b id="n-wait">0</b><span>대기</span></div>
+    <div class="tile"><b id="n-bad">0</b><span>막힘</span></div>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="now" id="now" hidden><small>지금 하는 일</small><span id="now-t"></span></div>
+</div></header>
+
+<style>
+.sec{margin-top:26px}
+.sec h2{font-size:17px;margin-bottom:4px}
+.sec p.hint{margin:0 0 12px;color:var(--mute);font-size:13px}
+.flow{position:relative}
+.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 28px;position:relative;padding-bottom:26px}
+.row:last-child{padding-bottom:0}
+.row::before{content:"";position:absolute;left:23px;top:46px;bottom:-4px;width:2px;background:var(--line)}
+.row:last-child::before{display:none}
+.row::after{content:"";position:absolute;left:18px;bottom:8px;width:0;height:0;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+.row:last-child::after{display:none}
+.box{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 12px 62px;min-height:58px}
+.num{position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--wait);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.row.done .box{border-color:var(--ok)}.row.done .num{background:var(--ok)}
+.row.run .box{border-color:var(--run);box-shadow:0 0 0 3px var(--runbg)}.row.run .num{background:var(--run)}
+.row.bad .box{border-color:var(--bad)}.row.bad .num{background:var(--bad)}
+.when{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.box h3{margin:2px 0 6px;font-size:15px;line-height:1.35}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font-size:11.5px;padding:2px 9px;border-radius:99px;font-weight:600;background:var(--waitbg);color:var(--mute)}
+.done .pill.st{background:var(--okbg);color:var(--ok)}.run .pill.st{background:var(--runbg);color:var(--run)}.bad .pill.st{background:var(--badbg);color:var(--bad)}
+.pill.who{color:#fff}.who-Claude{background:#1f6f78}.who-PC{background:#b9770e}.who-사용자{background:#7a5fb0}
+.side{position:relative;border-left:2px dashed var(--line);padding:2px 0 2px 16px;font-size:13px;color:var(--ink)}
+.side::before{content:"";position:absolute;left:-30px;top:22px;width:28px;border-top:2px dashed var(--line)}
+.side .live{color:var(--ink);font-weight:600;margin:0 0 6px;display:block;font-size:13px}
+.dl{display:grid;grid-template-columns:62px 1fr;gap:3px 8px;margin:0}
+.dl dt{color:var(--mute)}.dl dd{margin:0}
+@media(max-width:700px){.row{grid-template-columns:1fr;gap:8px}.side{margin-left:62px;border-left:0;padding-left:0}.side::before{display:none}}
+</style>
+<main class="wrap">
+<section class="sec"><h2>전체 흐름 12단계</h2><p class="hint">테두리 색이 상태입니다. 초록은 완료, 노랑은 진행 중, 회색은 대기, 빨강은 막힘입니다. 오른쪽에 지금 상황과 준비물, 오류 때 대응이 있습니다.</p><div id="steps" class="flow"></div></section>
+
+<style>
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+thead th{font-size:12px;color:var(--mute);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.c{display:inline-block;min-width:54px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--waitbg);color:var(--mute)}
+.c.done{background:var(--okbg);color:var(--ok)}.c.run{background:var(--runbg);color:var(--run)}.c.bad{background:var(--badbg);color:var(--bad)}
+.dn{font-size:12px;color:var(--mute);display:block;font-weight:400}
+</style>
+<section class="sec"><h2>요일별 쇼츠 6편</h2><p class="hint">월요일 08:00 승인 전까지 모든 칸이 채워지는 것이 목표입니다.</p><div class="tw"><table id="grid"></table></div></section>
+
+<style>
+.log{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
+.log li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;font-size:13.5px}
+.log li:last-child{border-bottom:0}.log time{color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.log ul{margin:0;padding:0}
+.me{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
+.me ol{margin:6px 0 0;padding-left:20px}
+</style>
+<section class="sec"><h2>내가 할 일</h2><div class="me" id="me"></div></section>
+<section class="sec"><h2>최근 기록</h2><div class="log"><ul id="log"></ul></div></section>
+</main>
+
+<script>
+const STEPS=[
+ {id:"s1",t:"월 01·02·03시",title:"교회 유튜브에서 주일 2부 영상 확인",who:"Claude",prep:"컴퓨터 켜 두기, Claude 데스크톱 로그인(midiro.i2l)",err:"03:00에도 2부가 없으면 1부 영상으로 진행",res:"쓸 영상 ID 확정"},
+ {id:"s2",t:"확정 직후",title:"웹큐티에 이번 주 영상 등록",who:"Claude",prep:"없음",err:"등록이 안 보이면 다시 올림",res:"웹큐티가 이번 주차를 가리킴"},
+ {id:"s3",t:"확정 직후",title:"자막 확인, 없으면 음성 받기",who:"PC",prep:"처음 한 번 예약 등록(.bat), 컴퓨터 켜 두기",err:"실패하면 한 번 더 시도하고 이 보드에 막힘으로 표시",res:"week 폴더에 오디오 저장"},
+ {id:"s4",t:"음성 확보 후",title:"받아쓰기와 설교 소맥락 분석",who:"Claude",prep:"없음",err:"인식이 거칠면 2초 단위로 다시 확인",res:"요일별 구간 6개 확정(소맥락은 끊지 않음)"},
+ {id:"s5",t:"분석 직후",title:"웹큐티와 이북 만들어 배포",who:"Claude",prep:"승인 필요 없음",err:"배포 확인에 실패하면 다시 올림",res:"웹큐티 주소와 이북 PDF 공개"},
+ {id:"s6",t:"배포 직후",title:"영상 전체를 받아 월~토 6조각으로 자르기",who:"PC",prep:"컴퓨터 켜 두기",err:"파일이 500KB 미만이면 실패로 보고 재실행",res:"week 폴더에 원본_날짜_요일.mp4 6개"},
+ {id:"s7",t:"조각 저장 후",title:"클립 경계 검수",who:"Claude",prep:"없음",err:"문장이 끊기면 구간을 다시 잡고 재배포",res:"시작·끝 문장 확인"},
+ {id:"s8",t:"검수 후",title:"쇼츠 6편 제작",who:"Claude",prep:"없음",err:"렌더 실패 편만 다시 만듦",res:"편당 영상과 미리보기"},
+ {id:"s9",t:"제작과 함께",title:"요일별 게시 문구 작성",who:"Claude",prep:"없음",err:"형식 규칙은 프로젝트 문서 기준",res:"유튜브 제목·설명, 인스타, 스레드 문구"},
+ {id:"s10",t:"월 08:00",title:"쇼츠 6편 확인과 승인",who:"사용자",prep:"6편을 보고 승인 또는 수정할 편 알려 주기",err:"문제 있는 편만 다시 승인",res:"승인된 편은 업로드 단계로"},
+ {id:"s11",t:"승인 후",title:"유튜브 스튜디오 예약 업로드",who:"Claude",prep:"Chrome에 reword.life 로그인 유지",err:"로그인·본인 인증이 필요하면 사용자가 직접 처리",res:"월요일분 즉시 게시, 화~토는 매일 08:00 예약"},
+ {id:"s12",t:"유튜브 이후",title:"인스타그램, 스레드 올리기",who:"사용자",prep:"유튜브 → 인스타 → 스레드 순서, 공식 API 연결 전까지 직접 등록",err:"-",res:"세 곳 모두 게시"}
+];
+const DAYS=[["mon","월"],["tue","화"],["wed","수"],["thu","목"],["fri","금"],["sat","토"]];
+const COLS=[["hook","훅·구간"],["sub","자막"],["render","렌더"],["copy","게시 문구"],["ok","승인"],["yt","유튜브 예약"]];
+const ST={done:"완료",run:"진행 중",wait:"대기",bad:"막힘"};
+let state={updated:"",week:"",title:"",steps:{},shorts:{},log:[],me:[],now:""};
+const $=id=>document.getElementById(id);
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function render(){
+  $("week").textContent=state.week?state.week+" 주차":"주차 정보 없음";
+  $("ttl").textContent=state.title||"주간 제작 진행 보드";
+  $("upd").textContent=state.updated?"마지막 갱신 "+state.updated:"아직 갱신 기록이 없습니다";
+  const root=$("steps");root.textContent="";let c={done:0,run:0,wait:0,bad:0};
+  STEPS.forEach((s,i)=>{const v=(state.steps||{})[s.id]||{};const st=ST[v.s]?v.s:"wait";c[st]++;
+    const r=el("div","row "+st);const bx=el("div","box");bx.appendChild(el("span","num",String(i+1)));
+    bx.appendChild(el("div","when",s.t));bx.appendChild(el("h3","",s.title));
+    const ch=el("div","chips");ch.appendChild(el("span","pill st",ST[st]));ch.appendChild(el("span","pill who who-"+s.who,s.who));bx.appendChild(ch);r.appendChild(bx);
+    const sd=el("div","side");if(v.note)sd.appendChild(el("span","live",v.note));
+    const dl=el("dl","dl");[["준비","prep"],["오류 때","err"],["완료하면","res"]].forEach(([k,f])=>{dl.appendChild(el("dt","",k));dl.appendChild(el("dd","",s[f]))});
+    sd.appendChild(dl);r.appendChild(sd);root.appendChild(r)});
+  $("n-done").textContent=c.done;$("n-run").textContent=c.run;$("n-wait").textContent=c.wait;$("n-bad").textContent=c.bad;
+  $("bar").style.width=Math.round(c.done/STEPS.length*100)+"%";
+  $("now").hidden=!state.now;$("now-t").textContent=state.now||"";
+  const g=$("grid");g.textContent="";const th=el("thead");const tr=el("tr");tr.appendChild(el("th","","요일"));COLS.forEach(x=>tr.appendChild(el("th","",x[1])));th.appendChild(tr);g.appendChild(th);
+  const tb=el("tbody");DAYS.forEach(([k,n])=>{const r=el("tr");const sh=(state.shorts||{})[k]||{};const td=el("td");td.appendChild(document.createTextNode(n+"요일"));if(sh.title){td.appendChild(el("span","dn",sh.title))}r.appendChild(td);
+    COLS.forEach(([f])=>{const v=ST[sh[f]]?sh[f]:"wait";const t=el("td");t.appendChild(el("span","c "+v,ST[v]));r.appendChild(t)});tb.appendChild(r)});g.appendChild(tb);
+  const me=$("me");me.textContent="";if((state.me||[]).length){const ol=el("ol");state.me.forEach(x=>ol.appendChild(el("li","",x)));me.appendChild(ol)}else me.textContent="지금 사용자가 할 일은 없습니다.";
+  const lg=$("log");lg.textContent="";(state.log||[]).slice(0,30).forEach(x=>{const li=el("li");li.appendChild(el("time","",x.t));li.appendChild(el("span","",x.m));lg.appendChild(li)});
+}
+render();
+async function pull(){
+  try{const r=await fetch("status.json?"+Date.now(),{cache:"no-store"});if(!r.ok)return;const d=await r.json();state=Object.assign(state,d);render()}catch(e){}
+}
+pull();setInterval(pull,20000);
+</script>
+</body>
+</html>

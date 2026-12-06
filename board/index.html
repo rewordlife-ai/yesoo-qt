@@ -4,114 +4,147 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>주간 제작 진행 보드</title>
+<title>RewordLife 종합현황판</title>
 <style>
-/* 레이아웃: 상단 요약 → 12단계 타임라인(왼쪽 줄무늬로 상태) → 요일별 쇼츠 6편 표 → 기록 */
-:root{--bg:#f4f6f8;--card:#fff;--ink:#1b2430;--mute:#677385;--line:#dde3ea;--acc:#1f6f78;--ok:#2e8b57;--run:#d98a00;--wait:#9aa6b5;--bad:#c0392b;--okbg:#e6f4ec;--runbg:#fdf1d9;--waitbg:#eef1f5;--badbg:#fbe5e2}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--card:#18212b;--ink:#e6ebf1;--mute:#93a0b1;--line:#2a3643;--acc:#5cc3cf;--ok:#52c283;--run:#f0b23a;--wait:#6d7b8d;--bad:#ef6a5b;--okbg:#17362a;--runbg:#3b3014;--waitbg:#222d39;--badbg:#42211d;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10161d;--card:#18212b;--ink:#e6ebf1;--mute:#93a0b1;--line:#2a3643;--acc:#5cc3cf;--ok:#52c283;--run:#f0b23a;--wait:#6d7b8d;--bad:#ef6a5b;--okbg:#17362a;--runbg:#3b3014;--waitbg:#222d39;--badbg:#42211d;color-scheme:dark}
-*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--ink);font:15px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all;padding:0 0 48px}
-h1,h2{text-wrap:balance;margin:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root{--bg:#f1f4f7;--card:#fff;--ink:#17212b;--mute:#667487;--line:#dde3ea;--acc:#1f6f78;--accbg:#e3f1f2;--ok:#2e8b57;--run:#c77d00;--wait:#8f9bab;--bad:#c0392b;--okbg:#e6f4ec;--runbg:#fdf1d9;--waitbg:#eef1f5;--badbg:#fbe5e2;--side:#14212b;--sideink:#c9d4df;--sidehi:#1f3140;--cl:#1f6f78;--pc:#b9770e;--us:#7a5fb0}
+:root[data-theme="dark"]{--bg:#0e1419;--card:#17202a;--ink:#e6ebf1;--mute:#93a0b1;--line:#2a3643;--acc:#5cc3cf;--accbg:#183238;--ok:#52c283;--run:#f0b23a;--wait:#6d7b8d;--bad:#ef6a5b;--okbg:#17362a;--runbg:#3b3014;--waitbg:#222d39;--badbg:#42211d;--side:#0a1015;--sidehi:#17232e;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:14.5px/1.55 "Pretendard","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;word-break:keep-all}
+h1,h2,h3{margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+/* 사이드 */
+.side{background:var(--side);color:var(--sideink);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 12px}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center}
+.brand b{display:block;color:#fff;font-size:15px;line-height:1.2}.brand span{font-size:11.5px;opacity:.7}
+.nav{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--sideink);text-decoration:none;font-size:14px}
+.nav a:hover{background:var(--sidehi)}
+.nav a.on{background:var(--acc);color:#fff;font-weight:600}
+.nav .ic{width:18px;text-align:center;opacity:.9}
+.nav .cnt{margin-left:auto;font-size:11px;background:rgba(255,255,255,.14);padding:1px 7px;border-radius:99px}
+.nav .sep{font-size:11px;letter-spacing:.06em;opacity:.5;padding:14px 10px 4px}
+.sidefoot{margin-top:auto;font-size:12px;opacity:.75;padding:10px 8px;border-top:1px solid rgba(255,255,255,.1)}
+.sidefoot .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pl 2s infinite}
+@keyframes pl{50%{opacity:.35}}
+/* 본문 */
+.main{min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:14px 26px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top h1{font-size:19px}
+.top .sp{flex:1}
+.menu{display:none;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px}
+select.wk{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px;cursor:pointer}
+.btn:hover{border-color:var(--acc)}.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.sm{padding:3px 9px;font-size:12.5px}
+.page{padding:22px 26px 60px;max-width:1240px}
+.grid{display:grid;gap:14px}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2e{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card h2 small{font-weight:400;color:var(--mute);font-size:12px;margin-left:auto}
+.kpi .lab{font-size:12px;color:var(--mute)}.kpi .val{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:2px}
+.kpi .val small{font-size:14px;font-weight:500;color:var(--mute)}
+.kpi .sub{font-size:12px;color:var(--mute);margin-top:2px}
+.meter{height:6px;background:var(--waitbg);border-radius:4px;margin-top:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+.pill{display:inline-block;font-size:11.5px;padding:1px 9px;border-radius:99px;font-weight:600;background:var(--waitbg);color:var(--mute);white-space:nowrap}
+.pill.ok,.pill.done{background:var(--okbg);color:var(--ok)}.pill.run{background:var(--runbg);color:var(--run)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.acc{background:var(--accbg);color:var(--acc)}
+.who{color:#fff!important}.who.Claude{background:var(--cl)}.who.PC{background:var(--pc)}.who.사용자{background:var(--us)}
+.muted{color:var(--mute)}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto}
+.seg{display:flex;gap:3px;height:34px}
+.seg div{flex:1;border-radius:5px;background:var(--waitbg);display:grid;place-items:center;font-size:11px;color:var(--mute);position:relative;font-weight:600}
+.seg div.done{background:var(--ok);color:#fff}.seg div.run{background:var(--run);color:#fff;box-shadow:0 0 0 2px var(--runbg)}.seg div.bad{background:var(--bad);color:#fff}
+.segl{display:flex;gap:3px;margin-top:4px}.segl i{flex:1;height:4px;border-radius:3px}
+.alert{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}.alert:last-child{border:0}
+.alert .b{flex:none;width:8px;height:8px;border-radius:50%;margin-top:7px;background:var(--run)}.alert .b.bad{background:var(--bad)}.alert .b.ok{background:var(--ok)}
+.loglist{list-style:none;margin:0;padding:0}.loglist li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}.loglist li:last-child{border:0}.loglist time{color:var(--mute);flex:none;font-variant-numeric:tabular-nums;min-width:44px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:3px 13px;cursor:pointer;font-size:13px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* 흐름도 */
+.flow{position:relative}
+.frow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 28px;position:relative;padding-bottom:24px}
+.frow:last-child{padding-bottom:0}
+.frow::before{content:"";position:absolute;left:23px;top:46px;bottom:-4px;width:2px;background:var(--line)}
+.frow:last-child::before,.frow:last-child::after{display:none}
+.frow::after{content:"";position:absolute;left:18px;bottom:8px;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
+.box{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 12px 62px;min-height:58px}
+.num{position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--wait);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.frow.done .box{border-color:var(--ok)}.frow.done .num{background:var(--ok)}
+.frow.run .box{border-color:var(--run);box-shadow:0 0 0 3px var(--runbg)}.frow.run .num{background:var(--run)}
+.frow.bad .box{border-color:var(--bad)}.frow.bad .num{background:var(--bad)}
+.when{font-size:12px;color:var(--mute)}.box h3{margin:2px 0 6px;font-size:15px;line-height:1.35}
+.fside{position:relative;border-left:2px dashed var(--line);padding:2px 0 2px 16px;font-size:13px}
+.fside::before{content:"";position:absolute;left:-30px;top:22px;width:28px;border-top:2px dashed var(--line)}
+.live{font-weight:600;display:block;margin-bottom:6px}
+.dl{display:grid;grid-template-columns:62px 1fr;gap:3px 8px;margin:0}.dl dt{color:var(--mute)}.dl dd{margin:0}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.lanehead{font-weight:700;padding:8px 12px;border-radius:8px 8px 0 0;color:#fff;text-align:center}
+.lane{border-left:2px dashed var(--line);border-right:2px dashed var(--line);padding:6px 10px;min-height:58px}
+.lane:empty::after{content:""}
+.lcard{border:1.5px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--card);font-size:13px}
+.lcard.done{border-color:var(--ok)}.lcard.run{border-color:var(--run);box-shadow:0 0 0 3px var(--runbg)}.lcard.bad{border-color:var(--bad)}
+.lcard b{display:block;font-size:13.5px}.lcard .n{display:inline-block;width:19px;height:19px;border-radius:50%;background:var(--wait);color:#fff;font-size:11px;text-align:center;line-height:19px;margin-right:6px}
+.lcard.done .n{background:var(--ok)}.lcard.run .n{background:var(--run)}.lcard.bad .n{background:var(--bad)}
+/* 영상 */
+.thumb{width:128px;aspect-ratio:16/9;object-fit:cover;border-radius:7px;background:var(--waitbg);display:block}
+.vpart{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start}.vpart:last-child{border:0}
+.vpart.sel{background:var(--accbg);margin:0 -10px;padding:10px;border-radius:8px}
+/* PC */
+.tree{font-size:13.5px}.tree details{margin-left:14px}.tree summary{cursor:pointer;padding:3px 0}
+.fr{display:grid;grid-template-columns:20px minmax(0,1fr) 90px 130px 84px;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line);align-items:center}
+.fr:last-child{border:0}.fr .sz{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}.fr .tm{color:var(--mute);font-size:12.5px}
+.bar{height:10px;border-radius:5px;background:var(--waitbg);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+/* 계정 */
+.acct{display:flex;flex-direction:column;gap:8px}
+.ah{display:flex;gap:10px;align-items:center}.ai{width:36px;height:36px;border-radius:10px;background:var(--accbg);color:var(--acc);font-weight:800;display:grid;place-items:center;font-size:17px;flex:none}
+.kv{display:grid;grid-template-columns:84px 1fr;gap:2px 10px;font-size:13px}.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.warnbox{background:var(--runbg);border:1px solid var(--run);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+.modal{position:fixed;inset:0;background:rgba(10,16,21,.55);display:none;place-items:center;z-index:20;padding:16px}.modal.on{display:grid}
+.mbox{background:var(--card);border-radius:14px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}
+.fld{display:block;margin-bottom:10px;font-size:13px}.fld span{display:block;color:var(--mute);margin-bottom:3px}
+.fld input,.fld textarea,.fld select{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px}
+.row2{display:grid;grid-template-columns:110px 1fr 28px;gap:6px;margin-bottom:6px}
+.set{display:grid;grid-template-columns:200px 1fr;gap:6px 16px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}.set:last-child{border:0}
+.set b{font-weight:600}
+.empty{color:var(--mute);padding:14px 0}
+@media(max-width:1000px){.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.g2,.g3,.g2e{grid-template-columns:1fr}.lanes{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.side{position:fixed;left:-250px;top:0;width:240px;z-index:30;transition:left .2s}.side.open{left:0}.menu{display:block}.top{padding:12px 14px}.page{padding:16px 14px 50px}
+.frow{grid-template-columns:1fr;gap:8px}.fside{margin-left:62px;border-left:0;padding-left:0}.fside::before{display:none}.fr{grid-template-columns:20px minmax(0,1fr) 70px}.fr .tm,.fr .st{display:none}.set{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-.wrap{max-width:980px;margin:0 auto;padding:0 16px}
-header.top{padding:26px 0 18px}
-.eyebrow{font-size:12px;letter-spacing:.04em;color:var(--mute)}
-h1{font-size:26px;line-height:1.25;margin-top:4px}
-.sub{color:var(--mute);margin-top:6px}
-.livebar{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);margin-top:10px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.35}}
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.tile b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.tile span{font-size:12px;color:var(--mute)}
-.bar{height:8px;background:var(--waitbg);border-radius:6px;margin-top:14px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .6s}
-.now{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--runbg);border:1px solid var(--run)}
-.now small{color:var(--mute);display:block;font-size:12px}
-@media(max-width:640px){.sum{grid-template-columns:repeat(2,1fr)}}
-</style>
-<header class="top"><div class="wrap">
-  <div class="eyebrow" id="week">주차 불러오는 중</div>
-  <h1 id="ttl">주간 제작 진행 보드</h1>
-  <div class="sub">월요일 새벽부터 승인까지, 단계마다 지금 어디인지 보여 줍니다.</div>
-  <div class="livebar"><span class="dot"></span><span id="upd">연결 중</span><span>&nbsp;· 20초마다 자동 갱신</span></div>
-  <div class="sum">
-    <div class="tile"><b id="n-done">0</b><span>완료한 단계</span></div>
-    <div class="tile"><b id="n-run">0</b><span>진행 중</span></div>
-    <div class="tile"><b id="n-wait">0</b><span>대기</span></div>
-    <div class="tile"><b id="n-bad">0</b><span>막힘</span></div>
+<div class="app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">R</div><div><b>RewordLife</b><span>예수중앙교회 종합현황판</span></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidefoot"><span class="dot"></span><span id="live">연결 중</span><div id="who2" style="margin-top:4px"></div></div>
+  </aside>
+  <div class="main">
+    <div class="top">
+      <button class="menu" id="menu" aria-label="메뉴">☰</button>
+      <h1 id="ptitle">대시보드</h1><span class="sp"></span>
+      <select class="wk" id="wk" aria-label="주차 선택"></select>
+      <button class="btn" id="theme" title="화면 색상 바꾸기">◐</button>
+    </div>
+    <main class="page" id="view"></main>
   </div>
-  <div class="bar"><i id="bar"></i></div>
-  <div class="now" id="now" hidden><small>지금 하는 일</small><span id="now-t"></span></div>
-</div></header>
-
-<style>
-.sec{margin-top:26px}
-.sec h2{font-size:17px;margin-bottom:4px}
-.sec p.hint{margin:0 0 12px;color:var(--mute);font-size:13px}
-.flow{position:relative}
-.row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0 28px;position:relative;padding-bottom:26px}
-.row:last-child{padding-bottom:0}
-.row::before{content:"";position:absolute;left:23px;top:46px;bottom:-4px;width:2px;background:var(--line)}
-.row:last-child::before{display:none}
-.row::after{content:"";position:absolute;left:18px;bottom:8px;width:0;height:0;border:6px solid transparent;border-top:8px solid var(--line);border-bottom:0}
-.row:last-child::after{display:none}
-.box{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px 12px 62px;min-height:58px}
-.num{position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:var(--wait);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
-.row.done .box{border-color:var(--ok)}.row.done .num{background:var(--ok)}
-.row.run .box{border-color:var(--run);box-shadow:0 0 0 3px var(--runbg)}.row.run .num{background:var(--run)}
-.row.bad .box{border-color:var(--bad)}.row.bad .num{background:var(--bad)}
-.when{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
-.box h3{margin:2px 0 6px;font-size:15px;line-height:1.35}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.pill{font-size:11.5px;padding:2px 9px;border-radius:99px;font-weight:600;background:var(--waitbg);color:var(--mute)}
-.done .pill.st{background:var(--okbg);color:var(--ok)}.run .pill.st{background:var(--runbg);color:var(--run)}.bad .pill.st{background:var(--badbg);color:var(--bad)}
-.pill.who{color:#fff}.who-Claude{background:#1f6f78}.who-PC{background:#b9770e}.who-사용자{background:#7a5fb0}
-.side{position:relative;border-left:2px dashed var(--line);padding:2px 0 2px 16px;font-size:13px;color:var(--ink)}
-.side::before{content:"";position:absolute;left:-30px;top:22px;width:28px;border-top:2px dashed var(--line)}
-.side .live{color:var(--ink);font-weight:600;margin:0 0 6px;display:block;font-size:13px}
-.dl{display:grid;grid-template-columns:62px 1fr;gap:3px 8px;margin:0}
-.dl dt{color:var(--mute)}.dl dd{margin:0}
-@media(max-width:700px){.row{grid-template-columns:1fr;gap:8px}.side{margin-left:62px;border-left:0;padding-left:0}.side::before{display:none}}
-</style>
-<main class="wrap">
-<section class="sec"><h2>전체 흐름 12단계</h2><p class="hint">테두리 색이 상태입니다. 초록은 완료, 노랑은 진행 중, 회색은 대기, 빨강은 막힘입니다. 오른쪽에 지금 상황과 준비물, 오류 때 대응이 있습니다.</p><div id="steps" class="flow"></div></section>
-
-<style>
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--card)}
-table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px}
-th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:center}
-th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
-thead th{font-size:12px;color:var(--mute);font-weight:600}
-tbody tr:last-child td{border-bottom:0}
-.c{display:inline-block;min-width:54px;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;background:var(--waitbg);color:var(--mute)}
-.c.done{background:var(--okbg);color:var(--ok)}.c.run{background:var(--runbg);color:var(--run)}.c.bad{background:var(--badbg);color:var(--bad)}
-.dn{font-size:12px;color:var(--mute);display:block;font-weight:400}
-</style>
-<section class="sec"><h2>요일별 쇼츠 6편</h2><p class="hint">월요일 08:00 승인 전까지 모든 칸이 채워지는 것이 목표입니다.</p><div class="tw"><table id="grid"></table></div></section>
-
-<style>
-.log{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 14px}
-.log li{list-style:none;padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:12px;font-size:13.5px}
-.log li:last-child{border-bottom:0}.log time{color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
-.log ul{margin:0;padding:0}
-.me{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13.5px}
-.me ol{margin:6px 0 0;padding-left:20px}
-</style>
-<section class="sec"><h2>내가 할 일</h2><div class="me" id="me"></div></section>
-<section class="sec"><h2>최근 기록</h2><div class="log"><ul id="log"></ul></div></section>
-</main>
+</div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 
 <script>
+/* ====== 기본 데이터(단계 정의) ====== */
 const STEPS=[
  {id:"s1",t:"월 01·02·03시",title:"교회 유튜브에서 주일 2부 영상 확인",who:"Claude",prep:"컴퓨터 켜 두기, Claude 데스크톱 로그인(midiro.i2l)",err:"03:00에도 2부가 없으면 1부 영상으로 진행",res:"쓸 영상 ID 확정"},
  {id:"s2",t:"확정 직후",title:"웹큐티에 이번 주 영상 등록",who:"Claude",prep:"없음",err:"등록이 안 보이면 다시 올림",res:"웹큐티가 이번 주차를 가리킴"},
- {id:"s3",t:"확정 직후",title:"자막 확인, 없으면 음성 받기",who:"PC",prep:"처음 한 번 예약 등록(.bat), 컴퓨터 켜 두기",err:"실패하면 한 번 더 시도하고 이 보드에 막힘으로 표시",res:"week 폴더에 오디오 저장"},
+ {id:"s3",t:"확정 직후",title:"자막 확인, 없으면 음성 받기",who:"PC",prep:"처음 한 번 예약 등록(.bat), 컴퓨터 켜 두기",err:"실패하면 한 번 더 시도하고 막힘으로 표시",res:"audio 폴더에 오디오 저장"},
  {id:"s4",t:"음성 확보 후",title:"받아쓰기와 설교 소맥락 분석",who:"Claude",prep:"없음",err:"인식이 거칠면 2초 단위로 다시 확인",res:"요일별 구간 6개 확정(소맥락은 끊지 않음)"},
  {id:"s5",t:"분석 직후",title:"웹큐티와 이북 만들어 배포",who:"Claude",prep:"승인 필요 없음",err:"배포 확인에 실패하면 다시 올림",res:"웹큐티 주소와 이북 PDF 공개"},
  {id:"s6",t:"배포 직후",title:"영상 전체를 받아 월~토 6조각으로 자르기",who:"PC",prep:"컴퓨터 켜 두기",err:"파일이 500KB 미만이면 실패로 보고 재실행",res:"week 폴더에 원본_날짜_요일.mp4 6개"},
@@ -125,35 +158,278 @@ const STEPS=[
 const DAYS=[["mon","월"],["tue","화"],["wed","수"],["thu","목"],["fri","금"],["sat","토"]];
 const COLS=[["hook","훅·구간"],["sub","자막"],["render","렌더"],["copy","게시 문구"],["ok","승인"],["yt","유튜브 예약"]];
 const ST={done:"완료",run:"진행 중",wait:"대기",bad:"막힘"};
-let state={updated:"",week:"",title:"",steps:{},shorts:{},log:[],me:[],now:""};
+const PAGES=[
+ ["dash","대시보드","▦"],["flow","주간 흐름","⇄"],["video","영상","▶"],["pc","PC 폴더·파일","▤"],["shorts","쇼츠","✂"],
+ ["sep","관리"],["acct","계정·연동","⚿"],["set","설정","⚙"],["log","활동 기록","☰"]
+];
+/* ====== 상태 ====== */
+let S={updated:"",week:"",title:"",steps:{},shorts:{},log:[],me:[],now:"",access:""};
+let PC={files:[],dirs:[],tmpDirs:[],leftovers:[]},VID={weeks:[]},ACC={accounts:[]};
+let cur=localStorage.getItem("rw_week")||"";
+let filterWho="전체",laneView=false;
 const $=id=>document.getElementById(id);
-function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function render(){
-  $("week").textContent=state.week?state.week+" 주차":"주차 정보 없음";
-  $("ttl").textContent=state.title||"주간 제작 진행 보드";
-  $("upd").textContent=state.updated?"마지막 갱신 "+state.updated:"아직 갱신 기록이 없습니다";
-  const root=$("steps");root.textContent="";let c={done:0,run:0,wait:0,bad:0};
-  STEPS.forEach((s,i)=>{const v=(state.steps||{})[s.id]||{};const st=ST[v.s]?v.s:"wait";c[st]++;
-    const r=el("div","row "+st);const bx=el("div","box");bx.appendChild(el("span","num",String(i+1)));
-    bx.appendChild(el("div","when",s.t));bx.appendChild(el("h3","",s.title));
-    const ch=el("div","chips");ch.appendChild(el("span","pill st",ST[st]));ch.appendChild(el("span","pill who who-"+s.who,s.who));bx.appendChild(ch);r.appendChild(bx);
-    const sd=el("div","side");if(v.note)sd.appendChild(el("span","live",v.note));
-    const dl=el("dl","dl");[["준비","prep"],["오류 때","err"],["완료하면","res"]].forEach(([k,f])=>{dl.appendChild(el("dt","",k));dl.appendChild(el("dd","",s[f]))});
-    sd.appendChild(dl);r.appendChild(sd);root.appendChild(r)});
-  $("n-done").textContent=c.done;$("n-run").textContent=c.run;$("n-wait").textContent=c.wait;$("n-bad").textContent=c.bad;
-  $("bar").style.width=Math.round(c.done/STEPS.length*100)+"%";
-  $("now").hidden=!state.now;$("now-t").textContent=state.now||"";
-  const g=$("grid");g.textContent="";const th=el("thead");const tr=el("tr");tr.appendChild(el("th","","요일"));COLS.forEach(x=>tr.appendChild(el("th","",x[1])));th.appendChild(tr);g.appendChild(th);
-  const tb=el("tbody");DAYS.forEach(([k,n])=>{const r=el("tr");const sh=(state.shorts||{})[k]||{};const td=el("td");td.appendChild(document.createTextNode(n+"요일"));if(sh.title){td.appendChild(el("span","dn",sh.title))}r.appendChild(td);
-    COLS.forEach(([f])=>{const v=ST[sh[f]]?sh[f]:"wait";const t=el("td");t.appendChild(el("span","c "+v,ST[v]));r.appendChild(t)});tb.appendChild(r)});g.appendChild(tb);
-  const me=$("me");me.textContent="";if((state.me||[]).length){const ol=el("ol");state.me.forEach(x=>ol.appendChild(el("li","",x)));me.appendChild(ol)}else me.textContent="지금 사용자가 할 일은 없습니다.";
-  const lg=$("log");lg.textContent="";(state.log||[]).slice(0,30).forEach(x=>{const li=el("li");li.appendChild(el("time","",x.t));li.appendChild(el("span","",x.m));lg.appendChild(li)});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e8?0:1)+" MB":n>=1e3?Math.round(n/1e3)+" KB":n+" B";
+/* 로컬 수정분 합치기 */
+function accounts(){const ov=ls.get("rw_acc",{});return (ACC.accounts||[]).map(a=>Object.assign({},a,ov[a.id]||{}))}
+function weeks(){const ex=ls.get("rw_weeks",[]);const base=(VID.weeks||[]).slice();ex.forEach(w=>{if(!base.find(b=>b.week===w.week))base.push(w)});return base.sort((a,b)=>a.week<b.week?-1:1)}
+function opt(k,d){return ls.get("rw_opt",{})[k]??d}
+/* ====== 파생 계산 ====== */
+function expected(w){
+  const L=[];
+  L.push({g:"음성",p:`audio/${w}.m4a`,label:"음성 파일",min:1e6});
+  L.push({g:"음성",p:`audio/${w}.READY.txt`,label:"음성 준비 표시"});
+  DAYS.forEach(([k,n])=>L.push({g:"원본 클립",p:`week/${w}/원본_${w}_${k}.mp4`,label:n+"요일 원본 클립",min:5e5}));
+  L.push({g:"클립 완료",p:`week/${w}/READY.txt`,label:"클립 준비 표시"});
+  L.push({g:"이북",p:`week/${w}/[eBook] ${w}.pdf`,label:"이북 PDF",min:5e4});
+  DAYS.forEach(([k,n])=>L.push({g:"쇼츠",p:`week/${w}/shorts/쇼츠_${w}_${k}.mp4`,label:n+"요일 쇼츠",min:1e6,dep:"쇼츠"}));
+  L.push({g:"게시 문구",p:`week/${w}/게시문구_${w}.md`,label:"게시 문구",min:100,dep:"쇼츠"});
+  return L;
 }
-render();
-async function pull(){
-  try{const r=await fetch("status.json?"+Date.now(),{cache:"no-store"});if(!r.ok)return;const d=await r.json();state=Object.assign(state,d);render()}catch(e){}
+function fileMap(){const m={};(PC.files||[]).forEach(f=>m[f.p]=f);return m}
+function weekFiles(w){const m=fileMap();return expected(w).map(e=>{const f=m[e.p];let st="wait";if(f){st=(e.min&&f.size<e.min)?"bad":"ok"}return Object.assign({},e,{f,st})})}
+function weekSummary(w){const L=weekFiles(w);const c=g=>L.filter(x=>x.g===g);
+  const ok=g=>c(g).filter(x=>x.st==="ok").length;
+  return {all:L,total:L.length,okAll:L.filter(x=>x.st==="ok").length,audio:ok("음성")>=1,clips:ok("원본 클립"),shorts:ok("쇼츠"),ebook:ok("이북")>0,copy:ok("게시 문구")>0,bad:L.filter(x=>x.st==="bad").length}}
+function counts(){const c={done:0,run:0,wait:0,bad:0};STEPS.forEach(s=>{const v=((S.steps||{})[s.id]||{}).s;c[ST[v]?v:"wait"]++});return c}
+function currentStep(){return STEPS.find(s=>((S.steps||{})[s.id]||{}).s==="run")||STEPS.find(s=>!["done"].includes(((S.steps||{})[s.id]||{}).s))}
+function alerts(){
+  const A=[];const sm=weekSummary(cur);
+  if(sm.bad)A.push({k:"bad",t:`용량이 너무 작은 파일이 ${sm.bad}개 있습니다. 받기가 실패했을 수 있습니다.`});
+  (PC.leftovers||[]).forEach(l=>A.push({k:"warn",t:`C 드라이브에 남은 파일: ${l.where} — ${l.note}`}));
+  const acc=accounts();const todo=acc.filter(a=>a.state==="todo");
+  if(todo.length)A.push({k:"warn",t:`계정 정보 입력이 필요한 곳: ${todo.map(a=>a.name).join(", ")}`});
+  if(!(opt("channelUrl",VID.channelUrl)))A.push({k:"warn",t:"교회 유튜브 채널 주소가 아직 입력되지 않았습니다. 설정에서 입력해 주세요."});
+  if(S.access!=="on")A.push({k:"warn",t:"접근 보호(Cloudflare Access)가 아직 켜지지 않았습니다. 주소를 아는 사람은 누구나 열 수 있는 상태입니다."});
+  A.push({k:"warn",t:"월요일 새벽 PC 예약 작업(1_설정_한번만.bat)이 아직 등록되지 않았습니다. 등록 전에는 새벽 자동 실행이 되지 않습니다."});
+  if(!A.some(a=>a.k==="bad")&&sm.okAll>0)A.push({k:"ok",t:"PC에 받은 파일은 모두 정상 크기입니다."});
+  return A;
 }
-pull();setInterval(pull,20000);
+/* ====== 화면 조각 ====== */
+function pill(st,txt){return `<span class="pill ${st}">${esc(txt||ST[st]||st)}</span>`}
+function whoPill(w){return `<span class="pill who ${w}">${w}</span>`}
+function donut(parts,size=130){const tot=parts.reduce((a,b)=>a+b.v,0)||1;let a0=-Math.PI/2;const r=size/2-10,c=size/2;let out=`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="비율 도넛 차트">`;
+  if(!parts.some(p=>p.v))out+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="var(--waitbg)" stroke-width="16"/>`;
+  parts.forEach(p=>{if(!p.v)return;const a1=a0+p.v/tot*Math.PI*2;if(p.v===tot){out+=`<circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="${p.c}" stroke-width="16"/>`}else{const x0=c+r*Math.cos(a0),y0=c+r*Math.sin(a0),x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1);out+=`<path d="M${x0} ${y0} A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}" fill="none" stroke="${p.c}" stroke-width="16"/>`}a0=a1});
+  return out+`</svg>`}
+/* ====== 페이지: 대시보드 ====== */
+function pDash(){
+  const c=counts(),sm=weekSummary(cur),acc=accounts(),w=weeks().find(x=>x.week===cur)||{};
+  const pct=Math.round(c.done/STEPS.length*100);
+  const accOk=acc.filter(a=>a.state==="ok").length;
+  const shortsDone=DAYS.filter(([k])=>((S.shorts||{})[k]||{}).render==="done").length;
+  const remain={Claude:0,PC:0,사용자:0};STEPS.forEach(s=>{if(((S.steps||{})[s.id]||{}).s!=="done")remain[s.who]++});
+  const cs=currentStep();
+  const seg=STEPS.map((s,i)=>{const v=((S.steps||{})[s.id]||{}).s;return `<div class="${ST[v]?v:""}" title="${esc(s.title)}">${i+1}</div>`}).join("");
+  const segl=STEPS.map(s=>`<i style="background:var(--${s.who==="Claude"?"cl":s.who==="PC"?"pc":"us"})"></i>`).join("");
+  const A=alerts();
+  return `<div class="grid g5">
+   <div class="card kpi"><div class="lab">이번 주 진행</div><div class="val">${pct}<small>%</small></div><div class="sub">${c.done}/${STEPS.length}단계 완료 · 진행 ${c.run} · 막힘 ${c.bad}</div><div class="meter"><i style="width:${pct}%"></i></div></div>
+   <div class="card kpi"><div class="lab">주일 영상</div><div class="val">${esc(w.used||"-")}<small> 사용</small></div><div class="sub">${sm.audio?"음성 받음":"음성 대기"} · 클립 ${sm.clips}/6</div><div class="meter"><i style="width:${sm.clips/6*100}%"></i></div></div>
+   <div class="card kpi"><div class="lab">PC 파일 준비</div><div class="val">${sm.okAll}<small>/${sm.total}</small></div><div class="sub">${esc(PC.root||"")} · 스캔 ${esc(PC.scanned||"-")}</div><div class="meter"><i style="width:${sm.okAll/sm.total*100}%"></i></div></div>
+   <div class="card kpi"><div class="lab">쇼츠 6편</div><div class="val">${shortsDone}<small>/6 완료</small></div><div class="sub">월 08:00 승인 대기 전</div><div class="meter"><i style="width:${shortsDone/6*100}%"></i></div></div>
+   <div class="card kpi"><div class="lab">계정·연동</div><div class="val">${accOk}<small>/${acc.length} 정리됨</small></div><div class="sub">입력 필요 ${acc.length-accOk}곳</div><div class="meter"><i style="width:${acc.length?accOk/acc.length*100:0}%"></i></div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+   <div class="card"><h2>12단계 파이프라인 <small>${esc(S.title||"")}</small></h2>
+     <div class="seg">${seg}</div><div class="segl">${segl}</div>
+     <div class="muted" style="font-size:12px;margin-top:6px">칸 색 = 상태(초록 완료·주황 진행·회색 대기), 아래 가는 줄 색 = 주체(<span style="color:var(--cl)">■</span> Claude <span style="color:var(--pc)">■</span> PC <span style="color:var(--us)">■</span> 사용자)</div>
+     ${cs?`<div style="margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--runbg);border:1px solid var(--run)"><small class="muted">지금 하는 일 (${STEPS.indexOf(cs)+1}단계 · ${whoPill(cs.who)})</small><div style="font-weight:600">${esc(cs.title)}</div><div style="font-size:13px">${esc(S.now||((S.steps||{})[cs.id]||{}).note||"")}</div></div>`:`<div class="empty">모든 단계가 끝났습니다.</div>`}
+   </div>
+   <div class="card"><h2>남은 일, 누가 하나요? <small>완료 제외</small></h2>
+     <div style="display:flex;gap:18px;align-items:center"><div>${donut([{v:remain.Claude,c:"var(--cl)"},{v:remain.PC,c:"var(--pc)"},{v:remain.사용자,c:"var(--us)"}])}</div>
+     <div style="font-size:13.5px">${["Claude","PC","사용자"].map(k=>`<div style="margin:4px 0">${whoPill(k)} <b>${remain[k]}</b>단계</div>`).join("")}</div></div>
+   </div>
+  </div>
+  <div class="grid g2e" style="margin-top:14px">
+   <div class="card"><h2>내가 할 일</h2>${(S.me||[]).length?`<ol style="margin:0;padding-left:20px">${S.me.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`:`<div class="empty">지금 사용자가 할 일은 없습니다.</div>`}
+     <h2 style="margin-top:18px">확인이 필요한 항목</h2>${A.map(a=>`<div class="alert"><span class="b ${a.k==="bad"?"bad":a.k==="ok"?"ok":""}"></span><div>${esc(a.t)}</div></div>`).join("")}</div>
+   <div class="card"><h2>최근 기록 <small><a href="#log">전체 보기</a></small></h2><ul class="loglist">${(S.log||[]).slice(0,7).map(x=>`<li><time>${esc(x.t)}</time><span>${esc(x.m)}</span></li>`).join("")||`<li class="muted">기록이 없습니다</li>`}</ul></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>요일별 쇼츠 한눈에 <small><a href="#shorts">자세히</a></small></h2>${shortsTable()}</div>`;
+}
+function shortsTable(){
+  return `<div class="tw"><table><thead><tr><th>요일</th>${COLS.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${DAYS.map(([k,n])=>{const sh=(S.shorts||{})[k]||{};return `<tr><td><b>${n}요일</b><div class="muted" style="font-size:12px">${esc(sh.title||"")}</div></td>${COLS.map(([f])=>`<td>${pill(ST[sh[f]]?sh[f]:"wait")}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`}
+/* ====== 페이지: 주간 흐름 ====== */
+function pFlow(){
+  const chips=["전체","Claude","PC","사용자"].map(x=>`<button class="chip ${filterWho===x?"on":""}" data-who="${x}">${x}</button>`).join("")+`<span class="sp" style="flex:1"></span><button class="chip ${laneView?"":"on"}" data-lane="0">흐름도</button><button class="chip ${laneView?"on":""}" data-lane="1">주체별 레인</button>`;
+  const list=STEPS.map((s,i)=>({s,i,v:(S.steps||{})[s.id]||{}})).filter(x=>filterWho==="전체"||x.s.who===filterWho);
+  let body="";
+  if(!laneView){
+    body=`<div class="flow">${list.map(({s,i,v})=>{const st=ST[v.s]?v.s:"wait";return `<div class="frow ${st}"><div class="box"><span class="num">${i+1}</span><div class="when">${esc(s.t)}</div><h3>${esc(s.title)}</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${pill(st)}${whoPill(s.who)}</div></div><div class="fside">${v.note?`<span class="live">${esc(v.note)}</span>`:""}<dl class="dl"><dt>준비</dt><dd>${esc(s.prep)}</dd><dt>오류 때</dt><dd>${esc(s.err)}</dd><dt>완료하면</dt><dd>${esc(s.res)}</dd></dl></div></div>`}).join("")}</div>`;
+  }else{
+    const cols=["Claude","PC","사용자"];
+    body=`<div class="lanes">${cols.map(c=>`<div><div class="lanehead" style="background:var(--${c==="Claude"?"cl":c==="PC"?"pc":"us"})">${c}</div><div class="lane" style="display:flex;flex-direction:column;gap:10px">${list.filter(x=>x.s.who===c).map(({s,i,v})=>{const st=ST[v.s]?v.s:"wait";return `<div class="lcard ${st}"><b><span class="n">${i+1}</span>${esc(s.title)}</b><span class="muted">${esc(s.t)}</span> ${pill(st)}${v.note?`<div style="margin-top:4px">${esc(v.note)}</div>`:""}</div>`}).join("")||`<div class="muted">해당 단계 없음</div>`}</div></div>`).join("")}</div>`;
+  }
+  return `<div class="card"><div class="chips" style="align-items:center">${chips}</div>${body}</div>`;
+}
+/* ====== 페이지: 영상 ====== */
+function ytUrl(id,start){return "https://www.youtube.com/watch?v="+id+(start?"&t="+start+"s":"")}
+function tm(sec){if(!sec)return "-";const m=Math.floor(sec/60),s=sec%60;return m+":"+String(s).padStart(2,"0")}
+function pVideo(){
+  const W=weeks().slice().reverse();const ch=opt("channelUrl",VID.channelUrl);
+  const head=`<div class="grid g2e"><div class="card"><h2>영상 선택 규칙</h2><div>${esc(VID.rule||"")}</div></div><div class="card"><h2>교회 유튜브 채널</h2>${ch?`<a href="${esc(ch)}" target="_blank" rel="noopener">${esc(ch)}</a>`:`<span class="muted">주소 미입력 — 설정에서 입력하세요</span>`}</div></div>`;
+  const rows=W.map(w=>{const sm=weekSummary(w.week);return `<div class="card" style="margin-top:14px"><h2>${esc(w.week)} · ${esc(w.title)} <small>${esc(w.scripture)} · ${esc(w.preacher||"")}</small></h2>
+   <div class="grid g2"><div>${w.parts.map(p=>`<div class="vpart ${w.used===p.svc?"sel":""}"><img class="thumb" loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(p.id)}/hqdefault.jpg"><div><b>${esc(p.svc)}</b> ${w.used===p.svc?pill("acc","사용"):pill("","미사용")}<div class="mono">${esc(p.id)}</div><div class="muted" style="font-size:12.5px">설교 시작 ${tm(p.start)}${p.min?" · 영상 길이 약 "+p.min+"분":""}</div><div style="margin-top:4px"><a href="${esc(ytUrl(p.id,p.start))}" target="_blank" rel="noopener">영상 열기</a> · <a href="#" data-copy="${esc(ytUrl(p.id,0))}">주소 복사</a></div></div></div>`).join("")}</div>
+   <div><dl class="kv"><dt>자막</dt><dd>${esc(w.caption||"-")}</dd><dt>음성 받기</dt><dd>${pill(sm.audio?"ok":"wait",sm.audio?"PC에 받음":"대기")} ${esc(w.audio||"")}</dd><dt>6조각</dt><dd>${pill(sm.clips===6?"ok":sm.clips?"run":"wait",sm.clips+"/6")} ${esc(w.clips||"")}</dd><dt>이북</dt><dd>${pill(sm.ebook?"ok":"wait",sm.ebook?"있음":"없음")}</dd><dt>웹큐티</dt><dd>${esc(w.note||"")}</dd><dt>웹 주소</dt><dd><a href="https://yesoo-qt.pages.dev/" target="_blank" rel="noopener">yesoo-qt.pages.dev</a></dd></dl></div></div></div>`}).join("");
+  return head+rows+`<div style="margin-top:14px"><button class="btn pri" id="addweek">+ 주차 영상 추가</button> <span class="muted" style="font-size:12.5px">추가한 내용은 이 브라우저에 저장되며, 설정에서 복사해 Claude에게 보내면 공식 데이터로 반영합니다.</span></div>`;
+}
+/* ====== 페이지: PC ====== */
+function pPC(){
+  const sm=weekSummary(cur);const files=PC.files||[];
+  const byDir={};files.forEach(f=>{const d=f.p.includes("/")?f.p.split("/").slice(0,f.p.startsWith("week/")?2:1).join("/"):"(루트 스크립트)";byDir[d]=(byDir[d]||0)+f.size});
+  const total=Object.values(byDir).reduce((a,b)=>a+b,0)||1;const cols=["var(--acc)","var(--pc)","var(--us)","var(--ok)","var(--wait)","var(--run)"];
+  const dirs=Object.entries(byDir).sort((a,b)=>b[1]-a[1]);
+  const groups={};sm.all.forEach(e=>{(groups[e.g]=groups[e.g]||[]).push(e)});
+  const mark=e=>e.st==="ok"?`<span style="color:var(--ok)">✔</span>`:e.st==="bad"?`<span style="color:var(--bad)">✖</span>`:`<span class="muted">○</span>`;
+  const known=new Set(sm.all.map(e=>e.p));
+  const others=files.filter(f=>!known.has(f.p));
+  return `<div class="grid g3"><div class="card kpi"><div class="lab">작업 폴더</div><div class="val mono" style="font-size:16px">${esc(PC.root||"-")}</div><div class="sub">${esc(PC.host||"")} · 사용자 ${esc(PC.user||"")}</div></div>
+   <div class="card kpi"><div class="lab">마지막 스캔</div><div class="val" style="font-size:20px">${esc(PC.scanned||"-")}</div><div class="sub">Claude가 PC를 확인한 시각</div></div>
+   <div class="card kpi"><div class="lab">${esc(cur)} 주차 파일</div><div class="val">${sm.okAll}<small>/${sm.total} 준비</small></div><div class="sub">이상 ${sm.bad}개 · 대기 ${sm.total-sm.okAll-sm.bad}개</div><div class="meter"><i style="width:${sm.okAll/sm.total*100}%"></i></div></div></div>
+   <div class="card" style="margin-top:14px"><h2>폴더별 용량 <small>합계 ${fmt(total)}</small></h2><div class="bar">${dirs.map(([d,s],i)=>`<i style="width:${s/total*100}%;background:${cols[i%cols.length]}" title="${esc(d)} ${fmt(s)}"></i>`).join("")}</div>
+     <div style="display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px;font-size:12.5px">${dirs.map(([d,s],i)=>`<span><span style="color:${cols[i%cols.length]}">■</span> ${esc(d)} ${fmt(s)}</span>`).join("")}</div></div>
+   <div class="card" style="margin-top:14px"><h2>${esc(cur)} 주차 체크리스트 <small>있어야 하는 파일과 실제 비교</small></h2>
+     ${Object.entries(groups).map(([g,L])=>`<div style="margin:12px 0 4px;font-weight:700;font-size:13px">${esc(g)} ${pill(L.every(x=>x.st==="ok")?"ok":L.some(x=>x.st==="ok")?"run":"wait",L.filter(x=>x.st==="ok").length+"/"+L.length)}</div>${L.map(e=>`<div class="fr"><span>${mark(e)}</span><span class="mono" style="overflow-wrap:anywhere">${esc(e.p)}</span><span class="sz">${e.f?fmt(e.f.size):"-"}</span><span class="tm">${e.f?esc(e.f.mtime):"아직 없음"}</span><span class="st">${pill(e.st==="ok"?"ok":e.st==="bad"?"bad":"wait",e.st==="ok"?"정상":e.st==="bad"?"너무 작음":"대기")}</span></div>`).join("")}`).join("")}</div>
+   <div class="grid g2e" style="margin-top:14px"><div class="card"><h2>그 외 파일 <small>${others.length}개</small></h2>${others.map(f=>`<div class="fr"><span class="muted">•</span><span class="mono" style="overflow-wrap:anywhere">${esc(f.p)}</span><span class="sz">${fmt(f.size)}</span><span class="tm">${esc(f.mtime)}</span><span></span></div>`).join("")||`<div class="empty">없음</div>`}
+     <div class="muted" style="font-size:12.5px;margin-top:8px">log.txt는 계속 커지므로 가끔 정리가 필요합니다.</div></div>
+   <div class="card"><h2>임시 폴더와 남은 파일</h2><div class="muted" style="font-size:12.5px">tmp 안의 폴더 ${(PC.tmpDirs||[]).length}개</div><div class="mono" style="margin:6px 0 12px">${(PC.tmpDirs||[]).map(esc).join("<br>")||"-"}</div>${(PC.leftovers||[]).map(l=>`<div class="alert"><span class="b"></span><div><b class="mono">${esc(l.where)}</b><div>${esc(l.note)}</div></div></div>`).join("")}</div></div>
+   <div class="muted" style="font-size:12.5px;margin-top:10px">이 목록은 Claude가 PC 폴더를 읽어 만든 스냅샷입니다. 실시간 감시가 아니므로 마지막 스캔 시각을 확인하세요.</div>`;
+}
+/* ====== 페이지: 쇼츠 ====== */
+function pShorts(){
+  const m=fileMap();
+  return `<div class="card"><h2>단계별 상태</h2>${shortsTable()}</div>
+  <div class="grid g3" style="margin-top:14px">${DAYS.map(([k,n])=>{const sh=(S.shorts||{})[k]||{};const f=m[`week/${cur}/shorts/쇼츠_${cur}_${k}.mp4`],cl=m[`week/${cur}/원본_${cur}_${k}.mp4`];
+   return `<div class="card"><h2>${n}요일 ${pill(ST[sh.render]?sh.render:"wait")}</h2><div style="font-weight:600;margin-bottom:6px">${esc(sh.title||"제목 미정")}</div><dl class="kv"><dt>원본 클립</dt><dd>${cl?`${pill("ok","있음")} ${fmt(cl.size)}`:pill("wait","없음")}</dd><dt>쇼츠 파일</dt><dd>${f?`${pill("ok","있음")} ${fmt(f.size)}`:pill("wait","아직 없음")}</dd><dt>승인</dt><dd>${pill(ST[sh.ok]?sh.ok:"wait")}</dd><dt>유튜브</dt><dd>${pill(ST[sh.yt]?sh.yt:"wait")}${n==="월"?" 즉시 게시":" 08:00 예약"}</dd></dl></div>`}).join("")}</div>`;
+}
+/* ====== 페이지: 계정 ====== */
+function pAcct(){
+  const A=accounts();
+  return `<div class="warnbox"><b>비밀번호는 여기에 저장하지 않습니다.</b> 대신 "어떤 계정이 어디에 쓰이는지, 복구는 어떻게 하는지"를 관리하고, 서비스별 <b>공식 비밀번호 재설정</b> 링크를 한 번에 열 수 있게 했습니다. 비밀번호 자체는 비밀번호 관리자(예: Bitwarden, 구글 비밀번호 관리자)에 두는 것이 안전합니다.</div>
+  <div class="chips"><button class="btn" id="exp-acc">변경 내용 복사(JSON)</button><button class="btn" id="rst-acc">이 브라우저의 수정 되돌리기</button></div>
+  <div class="grid g3">${A.map(a=>`<div class="card acct"><div class="ah"><div class="ai">${esc(a.icon||"•")}</div><div style="flex:1"><h2 style="margin:0">${esc(a.name)}</h2><div class="muted" style="font-size:12.5px">${esc(a.role)}</div></div>${pill(a.state==="ok"?"ok":"bad",a.state==="ok"?"정리됨":"입력 필요")}</div>
+   <dl class="kv"><dt>로그인 ID</dt><dd>${esc(a.login)||'<span class="muted">미입력</span>'}</dd><dt>요금제</dt><dd>${esc(a.plan||"-")}</dd>${(a.items||[]).map(i=>`<dt>${esc(i.k)}</dt><dd>${esc(i.v)||'<span class="muted">미입력</span>'}</dd>`).join("")}<dt>쓰이는 기능</dt><dd>${(a.uses||[]).map(esc).join(" · ")||'<span class="muted">미입력</span>'}</dd><dt>복구 방법</dt><dd>${esc(a.recovery)||'<span class="muted">미입력</span>'}</dd><dt>비밀번호</dt><dd>${esc(a.pw)||'<span class="muted">보관 위치 미입력</span>'}</dd><dt>메모</dt><dd>${esc(a.memo||"")}</dd></dl>
+   <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" data-edit="${esc(a.id)}">수정</button>${a.loginUrl?`<a class="btn sm" href="${esc(a.loginUrl)}" target="_blank" rel="noopener" style="text-decoration:none">로그인 페이지</a>`:""}${a.resetUrl?`<a class="btn sm" href="${esc(a.resetUrl)}" target="_blank" rel="noopener" style="text-decoration:none">비밀번호 재설정</a>`:""}</div></div>`).join("")}</div>${acctMatrix(A)}`;
+}
+function acctMatrix(A){
+  return `<div class="card" style="margin-top:14px"><h2>어떤 주체가 어떤 계정을 쓰나요 <small>한눈에 표</small></h2><div class="tw"><table><thead><tr><th>서비스</th><th>주체</th><th>로그인 ID·이메일</th><th>쓰이는 기능</th><th>복구 방법</th></tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.who||"-")}</td><td class="mono">${esc(a.login)||"미입력"}</td><td>${(a.uses||[]).map(esc).join(", ")||"-"}</td><td>${esc(a.recovery)||"-"}</td></tr>`).join("")}</tbody></table></div></div>`}
+function editAcct(id){
+  const a=accounts().find(x=>x.id===id);if(!a)return;
+  const rows=(a.items||[]).map((i,n)=>`<div class="row2"><input data-ik value="${esc(i.k)}"><input data-iv value="${esc(i.v)}"><button class="btn sm" data-del="${n}" type="button">×</button></div>`).join("");
+  $("mbox").innerHTML=`<h2 style="margin-bottom:12px">${esc(a.name)} 수정</h2>
+  <label class="fld"><span>로그인 ID (이메일 또는 계정명)</span><input id="e-login" value="${esc(a.login)}"></label>
+  <label class="fld"><span>요금제</span><input id="e-plan" value="${esc(a.plan||"")}"></label>
+  <div class="fld"><span>프로젝트·저장소·주소 등</span><div id="e-items">${rows}</div><button class="btn sm" id="e-add" type="button">+ 항목 추가</button></div>
+  <label class="fld"><span>쓰이는 기능 (쉼표로 구분)</span><input id="e-uses" value="${esc((a.uses||[]).join(", "))}"></label>
+  <label class="fld"><span>복구 방법 (복구 이메일·전화·2단계 인증 등)</span><input id="e-rec" value="${esc(a.recovery||"")}"></label>
+  <label class="fld"><span>비밀번호 보관 위치 (비밀번호 자체는 절대 적지 마세요)</span><input id="e-pw" value="${esc(a.pw||"")}" placeholder="예: 비밀번호 관리자, 브라우저 저장"></label>
+  <label class="fld"><span>메모</span><textarea id="e-memo" rows="3">${esc(a.memo||"")}</textarea></label>
+  <label class="fld"><span>상태</span><select id="e-state"><option value="ok" ${a.state==="ok"?"selected":""}>정리됨</option><option value="todo" ${a.state!=="ok"?"selected":""}>입력 필요</option></select></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="e-cancel">취소</button><button class="btn pri" id="e-save">저장</button></div>`;
+  $("modal").classList.add("on");
+  const bind=()=>{document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{b.parentElement.remove()})};bind();
+  $("e-add").onclick=()=>{const d=document.createElement("div");d.className="row2";d.innerHTML=`<input data-ik placeholder="항목"><input data-iv placeholder="내용"><button class="btn sm" type="button">×</button>`;d.querySelector("button").onclick=()=>d.remove();$("e-items").appendChild(d)};
+  $("e-cancel").onclick=()=>$("modal").classList.remove("on");
+  $("e-save").onclick=()=>{
+    const pw=$("e-pw").value;
+    if(/(비밀번호|password|pw)\s*[:=]\s*\S+/i.test($("e-memo").value)||pw.length>40){alert("비밀번호로 보이는 내용은 저장하지 않습니다. 보관 위치만 적어 주세요.");return}
+    const items=[...document.querySelectorAll("#e-items .row2")].map(r=>({k:r.querySelector("[data-ik]").value.trim(),v:r.querySelector("[data-iv]").value.trim()})).filter(i=>i.k||i.v);
+    const ov=ls.get("rw_acc",{});ov[id]={uses:$("e-uses").value.split(",").map(x=>x.trim()).filter(Boolean),recovery:$("e-rec").value.trim(),login:$("e-login").value.trim(),plan:$("e-plan").value.trim(),items,pw:pw.trim(),memo:$("e-memo").value.trim(),state:$("e-state").value};ls.set("rw_acc",ov);
+    $("modal").classList.remove("on");route();
+  };
+}
+/* ====== 페이지: 설정 ====== */
+function pSet(){
+  const o=ls.get("rw_opt",{});
+  return `<div class="card"><h2>화면</h2>
+   <div class="set"><b>색상</b><div><select id="o-theme"><option value="auto">자동</option><option value="light">밝게</option><option value="dark">어둡게</option></select></div></div>
+   <div class="set"><b>상태 갱신 주기</b><div><select id="o-int"><option value="10">10초</option><option value="20">20초</option><option value="60">60초</option></select></div></div></div>
+  <div class="card" style="margin-top:14px"><h2>영상 설정</h2>
+   <div class="set"><b>교회 유튜브 채널 주소</b><div><input id="o-ch" style="width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px" placeholder="https://www.youtube.com/@..." value="${esc(o.channelUrl||VID.channelUrl||"")}"></div></div>
+   <div class="set"><b>영상 확인 시각</b><div>월 01:00 → 02:00 → 03:00 (2부 우선, 03:00에도 없으면 1부)</div></div>
+   <div class="set"><b>설교 구간 나누기</b><div>월~토 6개, 설교의 소맥락은 시간 배분과 상관없이 끊지 않음</div></div></div>
+  <div class="card" style="margin-top:14px"><h2>게시 규칙</h2>
+   <div class="set"><b>승인</b><div>월 08:00 사용자가 6편을 한 번에 확인</div></div>
+   <div class="set"><b>유튜브</b><div>월요일분 즉시 게시, 화~토는 매일 08:00 예약</div></div>
+   <div class="set"><b>인스타그램·스레드</b><div>공식 API 연결 전까지 사용자가 직접 올림</div></div></div>
+  <div class="card" style="margin-top:14px"><h2>폴더·파일 이름 규칙</h2>
+   <div class="set"><b>작업 폴더</b><div class="mono">${esc(PC.root||"D:\\RewordLife")}\\week\\&lt;일요일 날짜&gt;\\</div></div>
+   <div class="set"><b>원본 클립</b><div class="mono">원본_&lt;날짜&gt;_&lt;mon~sat&gt;.mp4</div></div>
+   <div class="set"><b>쇼츠</b><div class="mono">shorts\\쇼츠_&lt;날짜&gt;_&lt;mon~sat&gt;.mp4</div></div>
+   <div class="set"><b>이북·문구</b><div class="mono">[eBook] &lt;날짜&gt;.pdf · 게시문구_&lt;날짜&gt;.md</div></div></div>
+  <div class="card" style="margin-top:14px"><h2>접근 보호</h2>
+   <div class="set"><b>Cloudflare Access</b><div>${S.access==="on"?pill("ok","켜짐 — 이메일 인증으로만 열림"):pill("bad","꺼짐 — 주소만 알면 열림")}</div></div>
+   <div class="set"><b>비밀번호 저장</b><div>현황판 어디에도 저장하지 않음</div></div></div>
+  <div class="card" style="margin-top:14px"><h2>이 브라우저의 데이터</h2>
+   <div class="muted" style="font-size:13px;margin-bottom:8px">화면에서 고친 계정·영상·설정 값은 이 브라우저에만 저장됩니다. 공식 데이터에 반영하려면 복사해서 Claude에게 보내 주세요.</div>
+   <button class="btn" id="exp-all">전체 복사(JSON)</button> <button class="btn" id="rst-all">전부 되돌리기</button></div>`;
+}
+function bindSet(){
+  const o=ls.get("rw_opt",{});const th=$("o-theme"),it=$("o-int");if(!th)return;
+  th.value=o.theme||"auto";it.value=String(o.interval||20);
+  th.onchange=()=>{o.theme=th.value;ls.set("rw_opt",o);applyTheme()};it.onchange=()=>{o.interval=+it.value;ls.set("rw_opt",o);restart()};
+  $("o-ch").onchange=e=>{o.channelUrl=e.target.value.trim();ls.set("rw_opt",o)};
+  $("exp-all").onclick=()=>copyText(JSON.stringify({opt:ls.get("rw_opt",{}),acc:ls.get("rw_acc",{}),weeks:ls.get("rw_weeks",[])},null,1));
+  $("rst-all").onclick=()=>{if(confirm("이 브라우저에서 고친 내용을 모두 지웁니다. 계속할까요?")){["rw_opt","rw_acc","rw_weeks"].forEach(k=>localStorage.removeItem(k));route()}};
+}
+/* ====== 페이지: 기록 ====== */
+function pLog(){return `<div class="card"><h2>활동 기록 <small>${(S.log||[]).length}건</small></h2><ul class="loglist">${(S.log||[]).map(x=>`<li><time>${esc(x.t)}</time><span>${esc(x.m)}</span></li>`).join("")||`<li class="muted">기록이 없습니다</li>`}</ul></div>`}
+/* ====== 라우터·공통 ====== */
+const VIEW={dash:pDash,flow:pFlow,video:pVideo,pc:pPC,shorts:pShorts,acct:pAcct,set:pSet,log:pLog};
+function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("복사했습니다"),()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("복사했습니다")}catch(e){prompt("복사하세요",t)}a.remove()})}
+function toast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17212b;color:#fff;padding:8px 16px;border-radius:99px;z-index:50;font-size:13px";document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
+function page(){return (location.hash||"#dash").slice(1)}
+function nav(){
+  const p=page();$("nav").innerHTML=PAGES.map(x=>x[0]==="sep"?`<div class="sep">${x[1]}</div>`:`<a href="#${x[0]}" class="${p===x[0]?"on":""}"><span class="ic">${x[2]}</span>${x[1]}${x[0]==="video"?`<span class="cnt">${weeks().length}</span>`:x[0]==="acct"?`<span class="cnt">${accounts().length}</span>`:""}</a>`).join("");
+}
+function route(){
+  const p=VIEW[page()]?page():"dash";nav();
+  $("ptitle").textContent=(PAGES.find(x=>x[0]===p)||[])[1]||"";
+  $("view").innerHTML=VIEW[p]();
+  $("side").classList.remove("open");
+  if(p==="set")bindSet();
+  document.querySelectorAll("[data-who]").forEach(b=>b.onclick=()=>{filterWho=b.dataset.who;route()});
+  document.querySelectorAll("[data-lane]").forEach(b=>b.onclick=()=>{laneView=b.dataset.lane==="1";route()});
+  document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editAcct(b.dataset.edit));
+  document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=e=>{e.preventDefault();copyText(b.dataset.copy)});
+  const ea=$("exp-acc");if(ea)ea.onclick=()=>copyText(JSON.stringify(ls.get("rw_acc",{}),null,1));
+  const ra=$("rst-acc");if(ra)ra.onclick=()=>{localStorage.removeItem("rw_acc");route()};
+  const aw=$("addweek");if(aw)aw.onclick=addWeek;
+}
+function addWeek(){
+  $("mbox").innerHTML=`<h2 style="margin-bottom:12px">주차 영상 추가</h2>
+  <label class="fld"><span>일요일 날짜 (예: 2026-12-13)</span><input id="w-date"></label>
+  <label class="fld"><span>설교 제목</span><input id="w-title"></label>
+  <label class="fld"><span>본문 (예: 민수기 18:1-7)</span><input id="w-sc"></label>
+  <label class="fld"><span>2부 영상 ID 또는 주소</span><input id="w-v2"></label>
+  <label class="fld"><span>1부 영상 ID 또는 주소 (없으면 비움)</span><input id="w-v1"></label>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="w-cancel">취소</button><button class="btn pri" id="w-save">저장</button></div>`;
+  $("modal").classList.add("on");
+  const vid=s=>{s=s.trim();const m=s.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(s)?s:"")};
+  $("w-cancel").onclick=()=>$("modal").classList.remove("on");
+  $("w-save").onclick=()=>{const d=$("w-date").value.trim();if(!/^\d{4}-\d\d-\d\d$/.test(d)){alert("날짜 형식은 2026-12-13 입니다");return}
+   const parts=[];const a=vid($("w-v1").value),b=vid($("w-v2").value);if(a)parts.push({svc:"1부",id:a,start:null});if(b)parts.push({svc:"2부",id:b,start:null});
+   if(!parts.length){alert("영상 주소 또는 ID를 입력하세요");return}
+   const L=ls.get("rw_weeks",[]).filter(x=>x.week!==d);L.push({week:d,title:$("w-title").value.trim(),scripture:$("w-sc").value.trim(),preacher:"서경원 목사",used:b?"2부":"1부",parts,caption:"확인 전",audio:"-",clips:"-",note:"브라우저에서 추가함(공식 반영 전)"});ls.set("rw_weeks",L);$("modal").classList.remove("on");fillWeeks();route()};
+}
+function fillWeeks(){const W=weeks().slice().reverse();$("wk").innerHTML=W.map(w=>`<option value="${w.week}">${w.week} · ${esc(w.title||"")}</option>`).join("");if(!W.find(w=>w.week===cur))cur=(S.week&&W.find(w=>w.week===S.week))?S.week:(W[0]||{}).week||"";$("wk").value=cur}
+function applyTheme(){const t=opt("theme","auto");const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light"}
+let timer;function restart(){clearInterval(timer);timer=setInterval(pull,opt("interval",20)*1000)}
+async function J(u){const r=await fetch(u+"?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()}
+async function pull(first){
+  try{S=Object.assign(S,await J("status.json"));$("live").textContent="마지막 갱신 "+(S.updated||"-");$("who2").textContent=S.week?S.week+" 주차":""}catch(e){$("live").textContent="연결 실패, 다시 시도 중"}
+  if(first||true){try{PC=await J("data/pc.json")}catch(e){}try{VID=await J("data/videos.json")}catch(e){}try{ACC=await J("data/accounts.json")}catch(e){}}
+  fillWeeks();if(!document.querySelector(".modal.on"))route();
+}
+$("wk").onchange=e=>{cur=e.target.value;ls.set("rw_week",cur);localStorage.setItem("rw_week",cur);route()};
+$("theme").onclick=()=>{const o=ls.get("rw_opt",{});const d=document.documentElement.dataset.theme==="dark";o.theme=d?"light":"dark";ls.set("rw_opt",o);applyTheme()};
+$("menu").onclick=()=>$("side").classList.toggle("open");
+$("modal").onclick=e=>{if(e.target.id==="modal")$("modal").classList.remove("on")};
+window.addEventListener("hashchange",route);
+try{if(cur&&cur[0]==='"')cur=JSON.parse(cur)}catch(e){}
+applyTheme();route();pull(true);restart();
 </script>
 </body>
 </html>

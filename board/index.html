@@ -540,7 +540,7 @@ function tickFoot(){const k=kd(Date.now());$("clock").textContent=`${k.m}/${k.d}
 let filesAt=0;
 async function refreshAll(){const b=$("refresh");b.disabled=true;b.textContent="갱신 중";await Promise.all([pullFiles(),pullState(),pullYT()]);fillWeeks();render();tickFoot();b.disabled=false;b.textContent="새로고침";toast("새로 불러왔습니다")}
 let t1,t2,t3;
-function restart(){clearInterval(t1);t1=setInterval(async()=>{await pullState();render();tickFoot()},opt("interval",15)*1000)}
+function restart(){clearInterval(t1);t1=setInterval(async()=>{if(document.hidden)return;await pullState();render();tickFoot()},opt("interval",15)*1000)}
 function applyTheme(){const t=opt("theme","auto");const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light"}
 $("wk").onchange=e=>{cur=e.target.value;localStorage.setItem("rw_week",cur);render()};
 $("theme").onclick=()=>{const o=ls.get("rw_opt",{});o.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";ls.set("rw_opt",o);applyTheme()};

@@ -1,8 +1,8 @@
 {
- "updated": "12/06 22:40",
+ "updated": "12/06 22:50",
  "week": "2026-12-06",
  "title": "증거궤 앞 지팡이 열두 개 (민 17:1-7)",
- "now": "쇼츠 6편 완성, 승인 대기",
+ "now": "유튜브 업로드·인스타그램·스레드 게시 진행 중",
  "steps": {
   "s1": {
    "s": "done",
@@ -58,7 +58,7 @@
    "sub": "done",
    "render": "done",
    "copy": "done",
-   "ok": "run",
+   "ok": "done",
    "yt": "done"
   },
   "tue": {
@@ -67,7 +67,7 @@
    "sub": "done",
    "render": "done",
    "copy": "done",
-   "ok": "run",
+   "ok": "done",
    "yt": "done"
   },
   "wed": {
@@ -76,7 +76,7 @@
    "sub": "done",
    "render": "done",
    "copy": "done",
-   "ok": "run"
+   "ok": "done"
   },
   "thu": {
    "title": "지팡이를 잡지 말고 지팡이가 되자",
@@ -84,7 +84,7 @@
    "sub": "done",
    "render": "done",
    "copy": "done",
-   "ok": "run"
+   "ok": "done"
   },
   "fri": {
    "title": "귀하게 쓰는 그릇",
@@ -92,7 +92,7 @@
    "sub": "done",
    "render": "done",
    "copy": "done",
-   "ok": "run"
+   "ok": "done"
   },
   "sat": {
    "title": "마른 나무에 꽃이 핍니다",
@@ -100,7 +100,7 @@
    "sub": "done",
    "render": "done",
    "copy": "done",
-   "ok": "run"
+   "ok": "done"
   }
  },
  "me": [
@@ -108,6 +108,10 @@
   "수요일 쇼츠를 유튜브 스튜디오에 올려 주세요."
  ],
  "log": [
+  {
+   "t": "22:50",
+   "m": "쇼츠 6편 사용자 승인 반영, 주간 흐름 10~12단계는 게시 글 상태에서 자동 계산"
+  },
   {
    "t": "22:40",
    "m": "화요일 쇼츠 유튜브 12/07 08:00 예약 등록 완료"

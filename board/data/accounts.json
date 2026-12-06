@@ -21,12 +21,12 @@
    "pw": "비밀번호 관리자",
    "state": "ok",
    "memo": "이 계정으로 기능을 만들고, GitHub·Cloudflare는 reword.life 쪽을 씀",
-   "who": "Claude",
+   "who": "Claude·PC",
    "uses": [
-    "QT 웹·이북 제작",
-    "쇼츠 6편 제작",
-    "PC 제어",
-    "월요일 새벽 작업"
+    "받아쓰기·6일 배분",
+    "웹큐티·이북 제작",
+    "쇼츠 6편·게시 글 제작",
+    "PC 폴더 확인(데스크톱 앱)"
    ],
    "loginUrl": "https://claude.ai/login",
    "resetUrl": "https://claude.ai/login",
@@ -58,8 +58,8 @@
    "memo": "Chrome에 로그인돼 있어 Claude가 업로드함",
    "who": "Claude",
    "uses": [
-    "웹큐티·현황판 파일 업로드",
-    "자동 배포 원본"
+    "웹큐티·현황판 원본 저장",
+    "올리면 Cloudflare 자동 배포"
    ],
    "loginUrl": "https://github.com/login",
    "resetUrl": "https://github.com/password_reset",
@@ -91,8 +91,8 @@
    "memo": "이 Chrome의 첫 Cloudflare 계정은 Midiro.i2l 계정(별개)이라 혼동 주의",
    "who": "Claude",
    "uses": [
-    "웹 배포(Pages)",
-    "접근 보호(Access)"
+    "웹큐티·현황판 배포(Pages)",
+    "현황판 접속 코드·서버 저장(KV)"
    ],
    "loginUrl": "https://dash.cloudflare.com/login",
    "resetUrl": "https://dash.cloudflare.com/forgot-password",
@@ -118,10 +118,10 @@
    "pw": "비밀번호 관리자 / 본인 인증은 사용자가 직접",
    "state": "ok",
    "memo": "Claude가 Chrome으로 스튜디오 조작. 로그인·인증은 사용자",
-   "who": "Claude·사용자",
+   "who": "사용자",
    "uses": [
-    "쇼츠 예약 업로드(Claude)",
-    "로그인·본인 인증(사용자)"
+    "쇼츠 파일·썸네일 업로드와 예약(사용자)",
+    "공개 여부 자동 확인(현황판)"
    ],
    "loginUrl": "https://studio.youtube.com",
    "resetUrl": "https://accounts.google.com/signin/recovery",

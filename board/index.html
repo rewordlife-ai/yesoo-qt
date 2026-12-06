@@ -161,11 +161,12 @@ const DAYS=[["mon","월"],["tue","화"],["wed","수"],["thu","목"],["fri","금"
 const COLS=[["hook","훅·구간"],["sub","자막"],["render","렌더"],["copy","게시 문구"],["ok","승인"],["yt","유튜브 예약"]];
 const ST={done:"완료",run:"진행 중",wait:"대기",bad:"막힘"};
 const PAGES=[
- ["dash","대시보드","▦"],["flow","주간 흐름","⇄"],["video","영상","▶"],["pc","PC 폴더·파일","▤"],["shorts","쇼츠","✂"],
+ ["dash","대시보드","▦"],["flow","주간 흐름","⇄"],["video","영상","▶"],["pc","PC 폴더·파일","▤"],["shorts","쇼츠","✂"],["posts","게시 글","✎"],
  ["sep","관리"],["acct","계정·연동","⚿"],["set","설정","⚙"],["log","활동 기록","☰"]
 ];
 /* ====== 상태 ====== */
 let S={updated:"",week:"",title:"",steps:{},shorts:{},log:[],me:[],now:"",access:""};
+let POSTS={weeks:{}};
 let PC={files:[],dirs:[],tmpDirs:[],leftovers:[]},VID={weeks:[]},ACC={accounts:[]};
 let cur=localStorage.getItem("rw_week")||"";
 let filterWho="전체",laneView=false;
@@ -319,6 +320,14 @@ function pShorts(){
   <div class="grid g3" style="margin-top:14px">${DAYS.map(([k,n])=>{const sh=(S.shorts||{})[k]||{};const f=m[`week/${cur}/shorts/쇼츠_${cur}_${k}.mp4`],cl=m[`week/${cur}/원본_${cur}_${k}.mp4`];
    return `<div class="card"><h2>${n}요일 ${pill(ST[sh.render]?sh.render:"wait")}</h2><div style="font-weight:600;margin-bottom:6px">${esc(sh.title||"제목 미정")}</div><dl class="kv"><dt>원본 클립</dt><dd>${cl?`${pill("ok","있음")} ${fmt(cl.size)}`:pill("wait","없음")}</dd><dt>쇼츠 파일</dt><dd>${f?`${pill("ok","있음")} ${fmt(f.size)}`:pill("wait","아직 없음")}</dd><dt>승인</dt><dd>${pill(ST[sh.ok]?sh.ok:"wait")}</dd><dt>유튜브</dt><dd>${pill(ST[sh.yt]?sh.yt:"wait")}${n==="월"?" 즉시 게시":" 08:00 예약"}</dd></dl></div>`}).join("")}</div>`;
 }
+/* ====== 페이지: 게시 글 ====== */
+function pPosts(){
+  const W=(POSTS.weeks||{})[cur]||null,ov=ls.get("rw_post",{});
+  if(!W)return `<div class="card"><h2>게시 글</h2><div class="empty">${esc(cur)} 주차 게시 글이 아직 없습니다. 쇼츠 제작 후 Claude가 채웁니다.</div></div>`;
+  const box=(id,label,text,st,extra)=>{const k=cur+"/"+id,s2=ov[k]||st;return `<div style="border-top:1px solid var(--line,#e5e0d4);padding:10px 0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${label}</b>${pill(s2==="done"?"done":"wait",s2==="done"?"게시함":"대기")}<span class="muted" style="font-size:12px">${esc(extra||"")}</span><span style="flex:1"></span><button class="btn" data-copy="${esc(text).replace(/"/g,"&quot;")}">복사</button><button class="btn" data-post="${k}">${s2==="done"?"대기로":"게시함 표시"}</button></div><pre style="white-space:pre-wrap;word-break:keep-all;margin:8px 0 0;font:inherit;font-size:13px;line-height:1.55;max-height:220px;overflow:auto">${esc(text)}</pre></div>`};
+  return DAYS.map(([k,n])=>{const d=W[k];if(!d)return"";return `<div class="card" style="margin-bottom:14px"><h2>${n}요일 <small>${(S.shorts||{})[k]?esc(S.shorts[k].title||""):""}</small></h2>
+   ${box(k+"/yt","유튜브 제목",d.yt.title,d.yt.st,d.yt.when)}${box(k+"/ytd","유튜브 설명",d.yt.desc,d.yt.st,"")}${box(k+"/ig","인스타그램 캡션",d.ig.caption,d.ig.st,"직접 게시")}${box(k+"/th","스레드 본문",d.th.text,d.th.st,"직접 게시, 링크는 답글")}</div>`}).join("")+`<div class="muted" style="font-size:12.5px">게시함 표시는 이 브라우저에만 저장됩니다. 유튜브는 Claude가 등록할 때 반영합니다.</div>`;
+}
 /* ====== 페이지: 계정 ====== */
 function pAcct(){
   const A=accounts();
@@ -392,7 +401,7 @@ function bindSet(){
 /* ====== 페이지: 기록 ====== */
 function pLog(){return `<div class="card"><h2>활동 기록 <small>${(S.log||[]).length}건</small></h2><ul class="loglist">${(S.log||[]).map(x=>`<li><time>${esc(x.t)}</time><span>${esc(x.m)}</span></li>`).join("")||`<li class="muted">기록이 없습니다</li>`}</ul></div>`}
 /* ====== 라우터·공통 ====== */
-const VIEW={dash:pDash,flow:pFlow,video:pVideo,pc:pPC,shorts:pShorts,acct:pAcct,set:pSet,log:pLog};
+const VIEW={posts:pPosts,dash:pDash,flow:pFlow,video:pVideo,pc:pPC,shorts:pShorts,acct:pAcct,set:pSet,log:pLog};
 function copyText(t){(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("복사했습니다"),()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("복사했습니다")}catch(e){prompt("복사하세요",t)}a.remove()})}
 function toast(m){const d=document.createElement("div");d.textContent=m;d.style.cssText="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17212b;color:#fff;padding:8px 16px;border-radius:99px;z-index:50;font-size:13px";document.body.appendChild(d);setTimeout(()=>d.remove(),1600)}
 function page(){return (location.hash||"#dash").slice(1)}
@@ -409,6 +418,7 @@ function route(){
   document.querySelectorAll("[data-lane]").forEach(b=>b.onclick=()=>{laneView=b.dataset.lane==="1";route()});
   document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editAcct(b.dataset.edit));
   document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=e=>{e.preventDefault();copyText(b.dataset.copy)});
+  document.querySelectorAll("[data-post]").forEach(b=>b.onclick=()=>{const o=ls.get("rw_post",{});o[b.dataset.post]=o[b.dataset.post]==="done"?"wait":"done";ls.set("rw_post",o);route()});
   const ea=$("exp-acc");if(ea)ea.onclick=()=>copyText(JSON.stringify(ls.get("rw_acc",{}),null,1));
   const ra=$("rst-acc");if(ra)ra.onclick=()=>{localStorage.removeItem("rw_acc");route()};
   const aw=$("addweek");if(aw)aw.onclick=addWeek;
@@ -435,7 +445,7 @@ let timer;function restart(){clearInterval(timer);timer=setInterval(pull,opt("in
 async function J(u){const r=await fetch(u+"?"+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()}
 async function pull(first){
   try{S=Object.assign(S,await J("status.json"));$("live").textContent="마지막 갱신 "+(S.updated||"-");$("who2").textContent=S.week?S.week+" 주차":""}catch(e){$("live").textContent="연결 실패, 다시 시도 중"}
-  if(first||true){try{PC=await J("data/pc.json")}catch(e){}try{VID=await J("data/videos.json")}catch(e){}try{ACC=await J("data/accounts.json")}catch(e){}}
+  if(first||true){try{PC=await J("data/pc.json")}catch(e){}try{VID=await J("data/videos.json")}catch(e){}try{ACC=await J("data/accounts.json")}catch(e){}try{POSTS=await J("data/posts.json")}catch(e){}}
   fillWeeks();if(!document.querySelector(".modal.on"))route();
 }
 $("wk").onchange=e=>{cur=e.target.value;ls.set("rw_week",cur);localStorage.setItem("rw_week",cur);route()};

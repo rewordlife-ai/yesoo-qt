@@ -100,7 +100,7 @@ th{font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap}tr:last-c
   <aside class="side" id="side">
     <div class="brand"><div class="logo">R</div><div><b>RewordLife</b><span>예수중앙교회 종합현황판</span></div></div>
     <nav class="nav" id="nav"></nav>
-    <div class="sidefoot"><span class="dot" id="ldot"></span><span id="live">연결 중</span><div id="live2" class="muted" style="margin-top:3px;color:inherit;opacity:.7"></div></div>
+    <div class="sidefoot"><div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><span class="dot" id="ldot"></span><b id="live" style="font-weight:600">연결 중</b><button id="refresh" class="btn sm" style="margin-left:auto;background:transparent;color:inherit;border-color:rgba(255,255,255,.25)">새로고침</button></div><div id="live2" style="line-height:1.7;opacity:.8"></div></div>
   </aside>
   <div class="main">
     <div class="top">
@@ -160,19 +160,20 @@ function when(ms){const k=kd(ms),t=kd(Date.now());return (k.ymd===t.ymd?"오늘 
 function left(ms){let s=Math.max(0,Math.round((ms-Date.now())/1000));const d=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return d?`${d}일 ${h}시간`:h?`${h}시간 ${m}분`:`${m}분`}
 function ago(ms){const s=Math.round((Date.now()-ms)/1000);return s<60?"방금":s<3600?Math.floor(s/60)+"분 전":s<86400?Math.floor(s/3600)+"시간 전":Math.floor(s/86400)+"일 전"}
 /* ===== 주차·요일 데이터 ===== */
-const CFG0={channelUrl:"",checkTimes:"월 01:00 → 02:00 → 03:00",fallback:"2부 우선, 03:00에도 없으면 1부 영상 사용",split:"월~토 6구간, 설교의 소맥락은 끊지 않음",approve:"쇼츠 6편을 한 번에 확인 후 승인",ytTime:"08:00",ytMon:"즉시 공개",igRule:"사용자가 직접 게시 후 게시함 표시",thRule:"사용자가 직접 게시, 링크는 답글",root:"D:\\RewordLife"};
+const CFG0={channelUrl:"",service:"2부",checkTimes:"01:00,02:00,03:00",ytTime:"08:00",ytMon:"08:00",approveTime:"08:00",root:"D:\\RewordLife"};
 function cfg(){return Object.assign({},CFG0,SV.kv.cfg||{})}
 function vweeks(){return (VID.weeks||[]).map(w=>Object.assign({},w,SV.kv["vid:"+w.week]||{}))}
 function wk(){return (POSTS.weeks||{})[cur]||null}
-function dayAt(k){const W=wk(),i=DAYS.findIndex(d=>d[0]===k);const a=W&&W[k]&&W[k].at;return a?Date.parse(a):Date.parse(ymdAdd(cur,i+1)+"T"+(/^\d\d:\d\d$/.test(cfg().ytTime)?cfg().ytTime:"08:00")+":00+09:00")}
-function dayYmd(k){return kd(dayAt(k)).ymd}
+function tOk(t,d){return /^([01]\d|2[0-3]):[0-5]\d$/.test(t||"")?t:d}
+function dayYmd(k){const i=DAYS.findIndex(d=>d[0]===k);return ymdAdd(cur,i+1)}
+function dayAt(k){const W=wk();const a=W&&W[k]&&W[k].at;if(a)return Date.parse(a);const c=cfg();return Date.parse(dayYmd(k)+"T"+(k==="mon"?tOk(c.ytMon,"08:00"):tOk(c.ytTime,"08:00"))+":00+09:00")}
 function txt(k,id){const o=SV.kv["text:"+cur+"/"+k+"/"+id];if(o!=null)return o;const d=(wk()||{})[k]||{};return id==="yt"?(d.yt||{}).title:id==="ytd"?(d.yt||{}).desc:id==="ig"?(d.ig||{}).caption:(d.th||{}).text}
 function link(k,p){return SV.kv["link:"+cur+"/"+k+"/"+p]||""}
-function mark(k,p){const W=wk();const v=SV.post[cur+"/"+k+"/"+p];if(v)return v;const d=W&&W[k];return d&&d[p]?d[p].st:"wait"}
+function mark(k,p){const W=wk();const v=SV.post[cur+"/"+k+"/"+p];if(v)return v==="ready"?"done":v;const d=W&&W[k];return d&&d[p]?d[p].st:"wait"}
 function ytFind(k){const t=norm(txt(k,"yt"));if(!t)return null;return (YT.items||[]).find(v=>{const n=norm(v.title);return n===t||n.startsWith(t.slice(0,40))||t.startsWith(n.slice(0,40))})}
 /* 플랫폼별 실시간 상태 */
 function pst(k,p){
-  const m=mark(k,p),at=dayAt(k),now=Date.now(),today=kd(now).ymd,dy=kd(at).ymd;
+  const m=mark(k,p),at=dayAt(k),now=Date.now(),today=kd(now).ymd,dy=p==="yt"?kd(at).ymd:dayYmd(k);
   if(p==="yt"){
     const v=ytFind(k);
     if(v)return {s:"done",t:"공개됨",d:`조회 ${v.views.toLocaleString()}`,v};
@@ -220,7 +221,7 @@ function todos(){
     else if(p!=="yt"&&x.s==="run")T.push({c:"run",t:`오늘 ${PL[p][0]} 게시 (${n}요일분)`,s:"게시 후 게시함 표시",go:"sns/"+k});
     else if(p==="yt"&&x.s==="wait"&&dayAt(k)-now<36*3600e3)T.push({c:"run",t:`${n}요일 유튜브 쇼츠 등록`,s:x.d,go:"sns/"+k});
   })});
-  DAYS.forEach(([k,n])=>{const o=okSt(k);if(shortFile(k)&&o==="wait")T.push({c:"run",t:`${n}요일 쇼츠 승인`,s:shortTitle(k),go:"shorts"});if(o==="fix")T.push({c:"bad",t:`${n}요일 쇼츠 수정 요청 처리 대기`,s:SV.kv["memo:"+cur+"/"+k]||"",go:"shorts"})});
+  DAYS.forEach(([k,n])=>{const o=okSt(k);if(shortFile(k)&&o==="wait")T.push({c:Date.now()>=Date.parse(dayYmd("mon")+"T"+tOk(cfg().approveTime,"08:00")+":00+09:00")?"run":"wait",t:`${n}요일 쇼츠 승인`,s:shortTitle(k),go:"shorts"});if(o==="fix")T.push({c:"bad",t:`${n}요일 쇼츠 수정 요청 처리 대기`,s:SV.kv["memo:"+cur+"/"+k]||"",go:"shorts"})});
   const todo=accounts().filter(a=>a.state!=="ok");if(todo.length)T.push({c:"wait",t:`계정 정보 입력 ${todo.length}곳`,s:todo.map(a=>a.name).join(", "),go:"acct"});
   const ord={bad:0,run:1,wait:2};return T.sort((a,b)=>ord[a.c]-ord[b.c]);
 }
@@ -260,7 +261,7 @@ function pDash(){
     <div class="legend"><span><i style="background:var(--ok)"></i>공개·게시</span><span><i style="background:var(--acc)"></i>예약됨</span><span><i style="background:var(--run)"></i>오늘·확인 중</span><span><i style="background:var(--bad)"></i>밀림</span><span><i style="background:var(--waitbg)"></i>대기</span></div></div>
   </div>
   <div class="grid g2e mt">
-   <div class="card"><h2>유튜브 채널 실시간 <small>${YT.ok?"공개 영상 · "+ago(ytAt)+" 확인":"불러오지 못함"}</small></h2>${ytList(5)}</div>
+   <div class="card"><h2>유튜브 채널 공개 영상 <small>${YT.ok?hm(ytAt)+" 확인 · 왼쪽 아래 새로고침으로 갱신":"불러오지 못함"}</small></h2>${ytList(5)}</div>
    <div class="card"><h2>최근 활동 <small><a href="#log">전체 보기</a></small></h2>${logList(8)}</div>
   </div>`;
 }
@@ -296,42 +297,40 @@ function pLog(){return `<div class="card"><h2>활동 기록 <small>최근 ${allL
 function pFlow(){
   const R=stages();
   const C={done:["var(--okbg)","var(--ok)"],run:["var(--runbg)","var(--run)"],bad:["var(--badbg)","var(--bad)"],wait:["var(--card)","var(--wait)"],sch:["var(--accbg)","var(--acc)"]};
-  const LX={Claude:210,PC:530,사용자:770};
-  const node=(id,cx,y,w)=>{const x=STAGES.find(s=>s.id===id),r=R[id],c=C[r.s]||C.wait;w=w||220;
-    return `<g class="nd" data-go="${x.go}"><title>${esc(x.n)}: ${esc(r.d)}</title><rect x="${cx-w/2}" y="${y}" width="${w}" height="54" rx="22" fill="${c[0]}" stroke="${c[1]}" stroke-width="${r.s==="run"||r.s==="bad"?2.2:1.4}"/>
-     <text x="${cx}" y="${y+22}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${esc(x.n)}</text><text x="${cx}" y="${y+41}" text-anchor="middle" font-size="12" fill="${c[1]}">${esc(STL[r.s])} · ${esc(r.d).slice(0,24)}</text></g>`};
-  const ln=(d,dash)=>`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="1.4" ${dash?'stroke-dasharray="5 4"':""} marker-end="url(#ah)"/>`;
-  const lab=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="12" fill="var(--mute)" text-anchor="${a||"start"}">${t}</text>`;
+  const node=(id,x,cy,w)=>{const st=STAGES.find(v=>v.id===id),r=R[id],c=C[r.s]||C.wait;w=w||128;
+    return `<g class="nd" data-go="${st.go}"><title>${esc(st.n)}: ${esc(r.d)}</title><rect x="${x}" y="${cy-21}" width="${w}" height="42" rx="18" fill="${c[0]}" stroke="${c[1]}" stroke-width="${r.s==="run"||r.s==="bad"?2.2:1.3}"/>
+     <text x="${x+w/2}" y="${cy-4}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${esc(st.n)}</text><text x="${x+w/2}" y="${cy+12}" text-anchor="middle" font-size="10.5" fill="${c[1]}">${esc(r.d).slice(0,16)}</text></g>`};
+  const ln=(d,dash)=>`<path d="${d}" fill="none" stroke="var(--mute)" stroke-width="1.3" ${dash?'stroke-dasharray="5 4"':""} marker-end="url(#ah)"/>`;
+  const lab=(x,y,t,a)=>`<text x="${x}" y="${y}" font-size="11" fill="var(--mute)" text-anchor="${a||"start"}">${t}</text>`;
   const okDone=R.ok.s==="done",fix=R.ok.s==="bad";
-  const svg=`<svg class="uml" viewBox="0 0 900 1060" role="img" aria-label="주간 작업 UML 활동 다이어그램">
+  const CY=78,PY=196,UY=276,Q=48,SH=108;
+  const svg=`<svg class="uml" viewBox="0 0 1560 320" role="img" aria-label="주간 작업 UML 활동 다이어그램">
   <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9z" fill="var(--mute)"/></marker></defs>
-  <rect x="0" y="0" width="420" height="1060" fill="var(--bg)" opacity=".5"/><rect x="640" y="0" width="260" height="1060" fill="var(--bg)" opacity=".5"/>
-  <line x1="420" y1="0" x2="420" y2="1060" stroke="var(--line)" stroke-width="1.5"/><line x1="640" y1="0" x2="640" y2="1060" stroke="var(--line)" stroke-width="1.5"/>
-  <rect x="0" y="0" width="900" height="40" fill="var(--card)" stroke="var(--line)"/>
-  <text x="210" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--cl)">Claude</text>
-  <text x="530" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--pc)">PC</text>
-  <text x="770" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--us)">사용자</text>
-  <circle cx="210" cy="66" r="10" fill="var(--ink)"/>${ln("M210 76 L210 98")}
-  ${node("find",210,100)}${ln("M320 127 L530 127 L530 178")}
-  ${node("dl",530,180)}${ln("M530 234 L530 262 L210 262 L210 278")}
-  ${node("stt",210,280)}${ln("M210 334 L210 358")}
-  ${node("split",210,360)}${ln("M210 414 L210 436")}
-  <rect x="60" y="438" width="300" height="7" rx="2" fill="var(--ink)"/>${lab(368,446,"동시 진행")}
-  ${ln("M110 445 L110 476")}${ln("M310 445 L310 476")}
-  ${node("qt",110,478,180)}${node("shorts",310,478,180)}
-  ${ln("M400 515 L770 515 L770 566")}
-  ${node("ok",770,568)}${ln("M770 622 L770 650")}
-  <polygon points="770,652 806,684 770,716 734,684" fill="${okDone?"var(--okbg)":fix?"var(--badbg)":"var(--card)"}" stroke="${okDone?"var(--ok)":fix?"var(--bad)":"var(--wait)"}" stroke-width="1.4"/>
-  ${lab(770,689,"승인?","middle")}
-  ${ln("M806 684 L878 684 L878 462 L360 462 L360 476",true)}${lab(872,560,"[수정 요청]","end")}
-  ${ln("M734 684 L310 684 L310 756")}${lab(720,676,"[승인]","end")}
-  ${ln("M110 532 L110 756")}
-  <rect x="60" y="758" width="300" height="7" rx="2" fill="var(--ink)"/>${lab(368,766,"둘 다 끝나면")}
-  ${ln("M210 765 L210 792")}
-  ${node("copy",210,794)}${ln("M320 821 L770 821 L770 856")}
-  ${node("reg",770,858)}${ln("M770 912 L770 938")}
-  ${node("sync",770,940)}${ln("M770 994 L770 1014")}
-  <circle cx="770" cy="1030" r="12" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="770" cy="1030" r="7" fill="var(--ink)"/>
+  <rect x="0" y="0" width="1560" height="156" fill="var(--bg)" opacity=".45"/><rect x="0" y="236" width="1560" height="84" fill="var(--bg)" opacity=".45"/>
+  <line x1="0" y1="156" x2="1560" y2="156" stroke="var(--line)"/><line x1="0" y1="236" x2="1560" y2="236" stroke="var(--line)"/><line x1="70" y1="0" x2="70" y2="320" stroke="var(--line)"/>
+  <text x="35" y="${CY+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--cl)">Claude</text>
+  <text x="35" y="${PY+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--pc)">PC</text>
+  <text x="35" y="${UY+5}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--us)">사용자</text>
+  <circle cx="92" cy="${CY}" r="8" fill="var(--ink)"/>${ln(`M100 ${CY} L114 ${CY}`)}
+  ${node("find",116,CY)}${ln(`M244 ${CY} L262 ${CY} L262 ${PY} L278 ${PY}`)}
+  ${node("dl",280,PY)}${ln(`M408 ${PY} L424 ${PY} L424 ${CY} L440 ${CY}`)}
+  ${node("stt",442,CY)}${ln(`M570 ${CY} L590 ${CY}`)}
+  ${node("split",592,CY)}${ln(`M720 ${CY} L740 ${CY}`)}
+  <rect x="742" y="30" width="6" height="96" rx="2" fill="var(--ink)"/>${lab(745,22,"동시 진행","middle")}
+  ${ln(`M748 ${Q} L768 ${Q}`)}${ln(`M748 ${SH} L768 ${SH}`)}
+  ${node("qt",770,Q)}${node("shorts",770,SH)}
+  ${ln(`M898 ${SH} L918 ${SH} L918 ${UY} L934 ${UY}`)}
+  ${node("ok",936,UY)}${ln(`M1064 ${UY} L1080 ${UY}`)}
+  <polygon points="1104,${UY-22} 1126,${UY} 1104,${UY+22} 1082,${UY}" fill="${okDone?"var(--okbg)":fix?"var(--badbg)":"var(--card)"}" stroke="${okDone?"var(--ok)":fix?"var(--bad)":"var(--wait)"}" stroke-width="1.3"/>${lab(1104,UY+4,"승인?","middle")}
+  ${ln(`M1104 ${UY+22} L1104 312 L834 312 L834 ${SH+23}`,true)}${lab(970,308,"[수정 요청] 다시 제작","middle")}
+  ${ln(`M1126 ${UY} L1150 ${UY} L1150 ${CY+48} L1150 130`)}${lab(1156,UY-6,"[승인]")}
+  ${ln(`M898 ${Q} L1148 ${Q}`)}
+  <rect x="1146" y="30" width="6" height="96" rx="2" fill="var(--ink)"/>${lab(1149,22,"합류","middle")}
+  ${ln(`M1152 ${CY} L1172 ${CY}`)}
+  ${node("copy",1174,CY)}${ln(`M1302 ${CY} L1318 ${CY} L1318 ${UY-40} L1238 ${UY-40} L1238 ${UY-23}`)}
+  ${node("reg",1174,UY)}${ln(`M1302 ${UY} L1328 ${UY}`)}
+  ${node("sync",1330,UY,120)}${ln(`M1450 ${UY} L1478 ${UY}`)}
+  <circle cx="1494" cy="${UY}" r="11" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="1494" cy="${UY}" r="6" fill="var(--ink)"/>
   </svg>`;
   return `<div class="card"><h2>주간 작업 흐름 <small>UML 활동 다이어그램 · 상태는 실제 데이터로 자동 계산 · 단계를 누르면 상세 화면</small></h2>${svg}
    <div class="legend"><span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>완료</span><span><i style="background:var(--runbg);border:1px solid var(--run)"></i>진행 중</span><span><i style="background:var(--badbg);border:1px solid var(--bad)"></i>확인 필요</span><span><i style="background:var(--card);border:1px solid var(--wait)"></i>대기</span><span>● 시작 · ◉ 끝 · 굵은 막대 = 동시 진행/합류 · ◇ 판단</span></div></div>
@@ -367,8 +366,8 @@ function pQT(){
   const R=stages(),w=vweeks().find(x=>x.week===cur),eb=(PC.files||[]).find(f=>f.p===`week/${cur}/[eBook] ${cur}.pdf`);
   const note=cur===S.week?(((S.steps||{}).s4||{}).note||""):"";
   return `<div class="grid g3">
-   <div class="card kpi"><div class="lab">웹 큐티</div><div class="val" style="font-size:20px">${pill(R.qt.s)}</div><div class="sub"><a href="https://yesoo-qt.pages.dev/" target="_blank" rel="noopener">yesoo-qt.pages.dev 열기 ›</a></div></div>
-   <div class="card kpi"><div class="lab">이북 PDF</div><div class="val" style="font-size:20px">${eb?pill("done","있음 · "+fmt(eb.size)):pill("wait","없음")}</div><div class="sub mono">[eBook] ${esc(cur)}.pdf</div></div>
+   <div class="card kpi"><div class="lab">웹 큐티</div><div class="val" style="font-size:20px">${pill(R.qt.s)}</div><div class="sub"><a href="/" target="_blank" rel="noopener">웹 큐티 열기 ›</a></div></div>
+   <div class="card kpi"><div class="lab">이북 PDF</div><div class="val" style="font-size:20px">${eb?pill("done","있음 · "+fmt(eb.size)):pill("wait","없음")}</div><div class="sub"><a href="/pdfs/${esc(cur)}.pdf" target="_blank" rel="noopener">이북 PDF 열기 ›</a> · <a href="/pdfs/${esc(cur)}.pdf" download>내려받기</a></div></div>
    <div class="card kpi"><div class="lab">6일 배분</div><div class="val" style="font-size:20px">${pill(R.split.s)}</div><div class="sub">${esc(note||R.split.d)}</div></div></div>
   <div class="card mt"><h2>요일별 묵상 주제 <small>${esc(w?w.title+" · "+w.scripture:"")}</small></h2><div class="tw"><table><thead><tr><th>요일</th><th>날짜</th><th>주제(쇼츠 제목)</th><th>쇼츠</th></tr></thead><tbody>${DAYS.map(([k,n])=>`<tr class="go" data-go="shorts"><td><b>${n}</b></td><td>${md(dayYmd(k))}</td><td>${esc(shortTitle(k)||"-")}</td><td>${pill(shortFile(k)?"done":"wait",shortFile(k)?"있음":"대기")}</td></tr>`).join("")}</tbody></table></div></div>`;
 }
@@ -394,13 +393,13 @@ function pSNS(arg){
 let acctSel="";
 const ACTORS=[["Claude","var(--cl)","작업 실행"],["PC","var(--pc)","파일 받기·저장"],["사용자","var(--us)","등록·승인"]];
 function acctDiagram(A){
-  const H=Math.max(3,A.length)*62+30,ay=i=>H/2+(i-1)*110,sy=i=>30+i*62+24;
+  const G=44,H=A.length*G+16,sy=i=>8+i*G+G/2,ay=j=>H/2+(j-1)*Math.min(90,H/3);
   const owners=a=>ACTORS.map(x=>x[0]).filter(n=>String(a.who||"").includes(n));
   let e="";A.forEach((a,i)=>owners(a).forEach(o=>{const j=ACTORS.findIndex(x=>x[0]===o),c=ACTORS[j][1],on=!acctSel||acctSel===o||acctSel===a.id;
-    e+=`<path d="M250 ${ay(j)} C 420 ${ay(j)}, 440 ${sy(i)}, 600 ${sy(i)}" fill="none" stroke="${c}" stroke-width="${on?2.2:1}" opacity="${on?.9:.18}"/>`}));
-  const act=ACTORS.map(([n,c,d],j)=>{const on=acctSel===n;return `<g class="nd" data-asel="${n}"><title>${n}: 눌러서 상세 보기</title><rect x="40" y="${ay(j)-30}" width="210" height="60" rx="30" fill="${on?c:"var(--card)"}" stroke="${c}" stroke-width="2"/><text x="145" y="${ay(j)-3}" text-anchor="middle" font-size="15" font-weight="700" fill="${on?"#fff":c}">${n}</text><text x="145" y="${ay(j)+16}" text-anchor="middle" font-size="12" fill="${on?"#fff":"var(--mute)"}">${d} · ${A.filter(a=>owners(a).includes(n)).length}곳</text></g>`}).join("");
-  const svc=A.map((a,i)=>{const on=acctSel===a.id,ok=a.state==="ok",dim=acctSel&&!on&&!owners(a).includes(acctSel);return `<g class="nd" data-asel="${esc(a.id)}" opacity="${dim?.35:1}"><title>${esc(a.name)}: 눌러서 상세 보기</title><rect x="600" y="${sy(i)-24}" width="260" height="48" rx="10" fill="${on?"var(--accbg)":"var(--card)"}" stroke="${on?"var(--acc)":ok?"var(--line)":"var(--run)"}" stroke-width="${on||!ok?2:1.2}"/><text x="618" y="${sy(i)+5}" font-size="14" font-weight="700" fill="var(--ink)">${esc(a.icon||"")} ${esc(a.name)}</text><circle cx="842" cy="${sy(i)}" r="6" fill="${ok?"var(--ok)":"var(--run)"}"/></g>`}).join("");
-  return `<svg class="uml" viewBox="0 0 900 ${H}" role="img" aria-label="주체별 계정 연결 구성도">${e}${act}${svc}</svg>`;
+    e+=`<path d="M250 ${ay(j)} C 420 ${ay(j)}, 460 ${sy(i)}, 620 ${sy(i)}" fill="none" stroke="${c}" stroke-width="${on?2:1}" opacity="${on?.9:.18}"/>`}));
+  const act=ACTORS.map(([n,c,d],j)=>{const on=acctSel===n;return `<g class="nd" data-asel="${n}"><title>${n}: 눌러서 상세 보기</title><rect x="60" y="${ay(j)-22}" width="190" height="44" rx="22" fill="${on?c:"var(--card)"}" stroke="${c}" stroke-width="2"/><text x="155" y="${ay(j)-2}" text-anchor="middle" font-size="14" font-weight="700" fill="${on?"#fff":c}">${n}</text><text x="155" y="${ay(j)+14}" text-anchor="middle" font-size="11" fill="${on?"#fff":"var(--mute)"}">${d} · ${A.filter(a=>owners(a).includes(n)).length}곳</text></g>`}).join("");
+  const svc=A.map((a,i)=>{const on=acctSel===a.id,ok=a.state==="ok",dim=acctSel&&!on&&!owners(a).includes(acctSel);return `<g class="nd" data-asel="${esc(a.id)}" opacity="${dim?.35:1}"><title>${esc(a.name)}: 눌러서 상세 보기</title><rect x="620" y="${sy(i)-17}" width="300" height="34" rx="9" fill="${on?"var(--accbg)":"var(--card)"}" stroke="${on?"var(--acc)":ok?"var(--line)":"var(--run)"}" stroke-width="${on||!ok?2:1.2}"/><text x="636" y="${sy(i)+5}" font-size="13" font-weight="700" fill="var(--ink)">${esc(a.icon||"")} ${esc(a.name)}</text><text x="884" y="${sy(i)+4}" font-size="11" text-anchor="end" fill="${ok?"var(--ok)":"var(--run)"}">${ok?"정리됨":"입력 필요"}</text><circle cx="904" cy="${sy(i)}" r="5" fill="${ok?"var(--ok)":"var(--run)"}"/></g>`}).join("");
+  return `<svg class="uml" viewBox="0 0 980 ${H}" style="max-height:${H}px" role="img" aria-label="주체별 계정 연결 구성도">${e}${act}${svc}</svg>`;
 }
 function acctCard(a){return `<div class="card acct ${a.state!=="ok"?"hl":""}" id="acc-${esc(a.id)}"><div class="ah"><div class="ai">${esc(a.icon||"•")}</div><div style="flex:1"><h2 style="margin:0">${esc(a.name)}</h2><div class="muted" style="font-size:12.5px">${esc(a.role)} · 주체 ${esc(a.who||"-")}</div></div>${pill(a.state==="ok"?"done":"run",a.state==="ok"?"정리됨":"입력 필요")}</div>
    <dl class="kv"><dt>로그인 ID</dt><dd>${esc(a.login)||'<span class="muted">미입력</span>'}</dd><dt>요금제</dt><dd>${esc(a.plan||"-")}</dd>${(a.items||[]).map(i=>`<dt>${esc(i.k)}</dt><dd>${esc(i.v)||'<span class="muted">미입력</span>'}</dd>`).join("")}<dt>쓰이는 기능</dt><dd>${(a.uses||[]).map(esc).join(" · ")||'<span class="muted">미입력</span>'}</dd><dt>복구 방법</dt><dd>${esc(a.recovery)||'<span class="muted">미입력</span>'}</dd><dt>비밀번호</dt><dd>${esc(a.pw)||'<span class="muted">보관 위치 미입력</span>'}</dd><dt>메모</dt><dd>${esc(a.memo||"")}</dd></dl>
@@ -440,30 +439,45 @@ function editVid(w){const x=vweeks().find(v=>v.week===w);if(!x)return;const F=[[
   $("v-s").onclick=async()=>{const v={};document.querySelectorAll("[data-vf]").forEach(i=>v[i.dataset.vf]=i.value.trim());if(await save({["vid:"+w]:v}))closeModal()};
   const r=$("v-r");if(r)r.onclick=async()=>{if(await save({["vid:"+w]:""}))closeModal()}}
 /* ===== 설정 ===== */
+const CFGF=[
+ ["channelUrl","교회 유튜브 채널 주소","url","https://www.youtube.com/@...","Claude가 다음 영상 찾기 때 사용 · 현황판 링크"],
+ ["service","우선 사용할 예배","sel:2부,1부","","Claude가 다음 영상 찾기 때 사용"],
+ ["checkTimes","월요일 영상 확인 시각","times","01:00,02:00,03:00","마지막 시각에도 우선 예배가 없으면 다른 예배 사용 · Claude 주간 예약 작업에 사용 (PC 예약은 다시 등록해야 바뀜)"],
+ ["ytMon","유튜브 월요일분 공개 시각","time","08:00","현황판 일정 계산에 즉시 반영"],
+ ["ytTime","유튜브 화~토 공개 시각","time","08:00","현황판 일정 계산에 즉시 반영 · 스튜디오 예약 기준"],
+ ["approveTime","월요일 쇼츠 승인 시각","time","08:00","현황판 오늘 할 일에 반영"],
+ ["root","PC 작업 폴더","text","D:\\RewordLife","표시용 · 실제 폴더를 바꾸려면 PC 스크립트도 바꿔야 함"]];
 function pSet(){
-  const c=cfg(),f=(id,l,ph)=>`<div class="set"><b>${l}</b><div><input class="inp" data-cfg="${id}" value="${esc(c[id])}" placeholder="${esc(ph||"")}"></div></div>`;
-  return `<div class="card"><h2>운영 설정 <small>서버(Cloudflare)에 저장 · Claude가 매주 작업 전에 읽음</small></h2>
-   ${f("channelUrl","교회 유튜브 채널 주소","https://www.youtube.com/@...")}${f("checkTimes","영상 확인 시각")}${f("fallback","영상 선택 규칙")}${f("split","설교 구간 나누기")}${f("approve","쇼츠 승인 규칙")}
-   ${f("ytMon","유튜브 월요일분")}${f("ytTime","유튜브 화~토 공개 시각","08:00")}${f("igRule","인스타그램 규칙")}${f("thRule","스레드 규칙")}${f("root","PC 작업 폴더","D:\\RewordLife")}
-   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><span class="muted" style="font-size:12.5px;margin-right:auto;align-self:center">${SV.kv.cfg?"서버 저장본 사용 중":"기본값 사용 중"}</span>${SV.kv.cfg?`<button class="btn" id="cfg-r">기본값으로</button>`:""}<button class="btn pri" id="cfg-s">서버에 저장</button></div></div>
+  const c=cfg();
+  const f=([id,l,t,ph,where])=>{let inp;
+    if(t.startsWith("sel:"))inp=`<select class="inp" data-cfg="${id}" style="width:auto">${t.slice(4).split(",").map(o=>`<option ${c[id]===o?"selected":""}>${o}</option>`).join("")}</select>`;
+    else inp=`<input class="inp" data-cfg="${id}" data-t="${t}" value="${esc(c[id])}" placeholder="${esc(ph)}" ${t==="time"?'style="width:110px" inputmode="numeric"':""}>`;
+    return `<div class="set"><b>${l}</b><div>${inp}<div class="muted" style="font-size:12px;margin-top:3px">적용: ${esc(where)}</div></div></div>`};
+  return `<div class="card"><h2>운영 설정 <small>${SV.kv.cfg?"서버 저장값 사용 중":"기본값 사용 중"}</small></h2>${CFGF.map(f).join("")}
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px">${SV.kv.cfg?`<button class="btn" id="cfg-r">기본값으로</button>`:""}<button class="btn pri" id="cfg-s">서버에 저장</button></div></div>
+  <div class="card mt"><h2>고정 규칙 <small>바꾸려면 채팅으로 요청</small></h2>
+   <div class="set"><b>설교 구간 나누기</b><div>월~토 6구간, 설교의 소맥락은 끊지 않음</div></div>
+   <div class="set"><b>승인</b><div>쇼츠 6편 한 번에 확인 · 웹 큐티·이북은 승인 없이 배포</div></div>
+   <div class="set"><b>등록 주체</b><div>유튜브·인스타그램·스레드 모두 사용자가 직접 등록 후 현황판에 표시</div></div>
+   <div class="set"><b>파일 이름</b><div class="mono">week\\&lt;날짜&gt;\\원본_&lt;날짜&gt;_&lt;요일&gt;.mp4 · shorts\\쇼츠_&lt;날짜&gt;_&lt;요일&gt;.mp4 · [eBook] &lt;날짜&gt;.pdf</div></div></div>
   <div class="card mt"><h2>이 기기 화면 <small>기기마다 따로 저장</small></h2>
    <div class="set"><b>색상</b><div><select id="o-theme" class="inp" style="width:auto"><option value="auto">자동</option><option value="light">밝게</option><option value="dark">어둡게</option></select></div></div>
-   <div class="set"><b>자동 갱신</b><div><select id="o-int" class="inp" style="width:auto"><option value="10">10초</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option></select></div></div></div>
-  <div class="card mt"><h2>폴더·파일 이름 규칙</h2>
-   <div class="set"><b>날짜 폴더</b><div class="mono">${esc(c.root)}\\week\\&lt;일요일 날짜&gt;\\</div></div>
-   <div class="set"><b>원본 클립</b><div class="mono">원본_&lt;날짜&gt;_&lt;mon~sat&gt;.mp4</div></div>
-   <div class="set"><b>쇼츠</b><div class="mono">shorts\\쇼츠_&lt;날짜&gt;_&lt;mon~sat&gt;.mp4</div></div>
-   <div class="set"><b>이북·문구</b><div class="mono">[eBook] &lt;날짜&gt;.pdf · 게시문구_&lt;날짜&gt;.md</div></div></div>
+   <div class="set"><b>버튼·상태 자동 갱신</b><div><select id="o-int" class="inp" style="width:auto"><option value="10">10초</option><option value="15">15초</option><option value="30">30초</option><option value="60">60초</option></select><div class="muted" style="font-size:12px;margin-top:3px">다른 기기(휴대폰 등)에서 누른 버튼이 이 화면에 나타나는 간격</div></div></div></div>
   <div class="card mt"><h2>저장 위치와 보호</h2>
-   <div class="set"><b>현황판에서 바꾼 값</b><div>Cloudflare 서버 저장소(KV)에 즉시 저장 · 모든 기기에 같게 보임</div></div>
-   <div class="set"><b>원본 파일(GitHub)</b><div>새 기능·화면 변경은 Claude가 GitHub에 올리면 자동 배포</div></div>
+   <div class="set"><b>현황판에서 바꾼 값</b><div>Cloudflare 서버 저장소(KV)에 즉시 저장</div></div>
+   <div class="set"><b>화면·기능 변경</b><div>채팅으로 요청 → Claude가 GitHub에 올리면 자동 배포</div></div>
    <div class="set"><b>접속 코드</b><div>${pill("done","켜짐")} 코드를 입력한 기기만 열림</div></div>
    <div class="set"><b>비밀번호</b><div>현황판 어디에도 저장하지 않음</div></div></div>`;
 }
 function bindSet(){const th=$("o-theme"),it=$("o-int");if(!th)return;const o=ls.get("rw_opt",{});th.value=o.theme||"auto";it.value=String(o.interval||15);
   th.onchange=()=>{o.theme=th.value;ls.set("rw_opt",o);applyTheme()};it.onchange=()=>{o.interval=+it.value;ls.set("rw_opt",o);restart()};
-  $("cfg-s").onclick=()=>{const v={};document.querySelectorAll("[data-cfg]").forEach(i=>v[i.dataset.cfg]=i.value.trim());if(v.ytTime&&!/^\d\d:\d\d$/.test(v.ytTime)){toast("공개 시각은 08:00 형식으로 넣어 주세요");return}if(v.channelUrl&&!/^https:\/\//.test(v.channelUrl)){toast("채널 주소는 https:// 로 시작해야 합니다");return}document.activeElement.blur();save({cfg:v})};
-  const r=$("cfg-r");if(r)r.onclick=()=>{if(confirm("서버의 운영 설정을 기본값으로 되돌릴까요?"))save({cfg:{}})}}
+  $("cfg-s").onclick=()=>{const v={};let bad="";document.querySelectorAll("[data-cfg]").forEach(i=>{const x=i.value.trim(),t=i.dataset.t;v[i.dataset.cfg]=x;
+     if(t==="time"&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(x))bad="시각은 08:00 형식으로 넣어 주세요";
+     if(t==="times"&&!/^(([01]\d|2[0-3]):[0-5]\d)(,([01]\d|2[0-3]):[0-5]\d)*$/.test(x.replace(/\s/g,"")))bad="확인 시각은 01:00,02:00,03:00 형식으로 넣어 주세요";
+     if(t==="times")v[i.dataset.cfg]=x.replace(/\s/g,"");
+     if(t==="url"&&x&&!/^https:\/\//.test(x))bad="채널 주소는 https:// 로 시작해야 합니다"});
+    if(bad){toast(bad);return}document.activeElement.blur();save({cfg:v})};
+  const r=$("cfg-r");if(r)r.onclick=()=>{if(confirm("운영 설정을 기본값으로 되돌릴까요?"))save({cfg:""})}}
 /* ===== 서버 저장 ===== */
 async function save(set){try{const r=await fetch("api/state",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({set})});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);SV=norm2(j);render();toast("저장했습니다");return true}catch(e){toast("저장하지 못했습니다: "+(e.message||""));return false}}
 function norm2(j){return {post:j.post||{},kv:j.kv||{},log:j.log||[],updated:j.updated}}
@@ -509,16 +523,18 @@ function bind(){
 /* ===== 데이터 갱신 ===== */
 async function J(u){const r=await fetch(u+(u.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;return r.json()}
 async function pullState(){try{SV=norm2(await J("api/state"));lastSync=Date.now();syncOk=true}catch(e){syncOk=false}}
-async function pullFiles(){const g=async(u,f)=>{try{f(await J(u))}catch(e){}};await Promise.all([g("status.json",x=>S=x),g("data/posts.json",x=>POSTS=x),g("data/pc.json",x=>PC=x),g("data/videos.json",x=>VID=x),g("data/accounts.json",x=>ACC=x)])}
+async function pullFiles(){const g=async(u,f)=>{try{f(await J(u))}catch(e){}};filesAt=Date.now();await Promise.all([g("status.json",x=>S=x),g("data/posts.json",x=>POSTS=x),g("data/pc.json",x=>PC=x),g("data/videos.json",x=>VID=x),g("data/accounts.json",x=>ACC=x)])}
 async function pullYT(){try{const j=await J("api/yt");if(j.ok){YT=j;ytAt=Date.now()}else YT.ok=false}catch(e){YT.ok=false}}
 function fillWeeks(){const W=vweeks().map(w=>w.week).concat(Object.keys(POSTS.weeks||{}));const U=[...new Set(W)].sort().reverse();
   if(!U.includes(cur)){const t=kd(Date.now()).ymd;cur=U.find(w=>w<=t)||U[0]||""}
   $("wk").innerHTML=U.map(w=>{const v=vweeks().find(x=>x.week===w);return `<option value="${w}">${w}${v?" · "+esc(v.title):""}</option>`}).join("");$("wk").value=cur}
 function tickFoot(){const k=kd(Date.now());$("clock").textContent=`${k.m}/${k.d} (${"일월화수목금토"[k.wd]}) ${hm(Date.now())}`;
-  $("ldot").className="dot"+(syncOk?"":" off");$("live").textContent=syncOk?`실시간 연결 · ${lastSync?ago(lastSync):"-"} 동기화`:"연결 끊김, 다시 시도 중";
-  $("live2").textContent=`유튜브 목록 ${ytAt?ago(ytAt):"-"} · PC 확인 ${PC.scanned||"-"}`}
+  $("ldot").className="dot"+(syncOk?"":" off");$("live").textContent=syncOk?"서버 연결됨":"연결 끊김";
+  $("live2").innerHTML=`버튼·상태 ${lastSync?hm(lastSync):"-"} <span style="opacity:.7">(자동)</span><br>유튜브 목록 ${ytAt?hm(ytAt)+" · 공개 "+(YT.items||[]).length+"편":"-"}<br>현황 파일 ${filesAt?hm(filesAt):"-"}<br>PC 폴더 ${esc(PC.scanned||"-")}`}
+let filesAt=0;
+async function refreshAll(){const b=$("refresh");b.disabled=true;b.textContent="갱신 중";await Promise.all([pullFiles(),pullState(),pullYT()]);fillWeeks();render();tickFoot();b.disabled=false;b.textContent="새로고침";toast("새로 불러왔습니다")}
 let t1,t2,t3;
-function restart(){clearInterval(t1);t1=setInterval(async()=>{await pullState();render()},opt("interval",15)*1000)}
+function restart(){clearInterval(t1);t1=setInterval(async()=>{await pullState();render();tickFoot()},opt("interval",15)*1000)}
 function applyTheme(){const t=opt("theme","auto");const dark=t==="dark"||(t==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches);document.documentElement.dataset.theme=dark?"dark":"light"}
 $("wk").onchange=e=>{cur=e.target.value;localStorage.setItem("rw_week",cur);render()};
 $("theme").onclick=()=>{const o=ls.get("rw_opt",{});o.theme=document.documentElement.dataset.theme==="dark"?"light":"dark";ls.set("rw_opt",o);applyTheme()};
@@ -526,9 +542,8 @@ $("menu").onclick=()=>$("side").classList.toggle("open");
 $("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 window.addEventListener("hashchange",()=>{$("side").classList.remove("open");window._lp=null;render();scrollTo(0,0)});
 document.addEventListener("visibilitychange",async()=>{if(!document.hidden){await pullState();render()}});
+$("refresh").onclick=refreshAll;
 (async()=>{applyTheme();await Promise.all([pullFiles(),pullState(),pullYT()]);fillWeeks();render();tickFoot();restart();
-  t2=setInterval(async()=>{await pullFiles();fillWeeks();render()},60e3);
-  t3=setInterval(async()=>{await pullYT();render()},120e3);
   setInterval(()=>{tickFoot();if(route().p==="dash")render()},30e3);
 })();
 </script>

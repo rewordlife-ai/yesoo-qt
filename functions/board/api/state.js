@@ -2,7 +2,7 @@
 const J=(o,s=200)=>new Response(JSON.stringify(o),{status:s,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const D="(mon|tue|wed|thu|fri|sat)",W="\\d{4}-\\d\\d-\\d\\d";
 const RULES=[
- [new RegExp(`^${W}\\/${D}\\/(yt|ytd|ig|th)$`),v=>["done","wait"].includes(v),"post"],
+ [new RegExp(`^${W}\\/${D}\\/(yt|ytd|ig|th)$`),v=>["done","wait","pub"].includes(v),"post"],
  [new RegExp(`^link:${W}\\/${D}\\/(yt|ig|th)$`),v=>v===""||(typeof v==="string"&&v.length<=300&&/^https:\/\//.test(v))],
  [new RegExp(`^text:${W}\\/${D}\\/(yt|ytd|ig|th)$`),v=>typeof v==="string"&&v.length<=6000],
  [new RegExp(`^ok:${W}\\/${D}$`),v=>["done","wait","fix"].includes(v)],

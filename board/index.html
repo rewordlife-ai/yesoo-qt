@@ -392,7 +392,7 @@ function pSNS(arg){
     ${isMain?`<div style="display:flex;gap:6px;margin-top:8px"><input class="inp" style="flex:1" placeholder="게시 주소(https://...) 붙여넣기" value="${esc(link(k,p))}" data-link="${p}">${link(k,p)?`<a class="btn sm" href="${esc(link(k,p))}" target="_blank" rel="noopener">열기</a>`:""}</div>`:""}</div>`};
   return tabs+`<div style="font-weight:600;margin-bottom:10px">${esc(shortTitle(k))} <span class="muted" style="font-weight:400">· 쇼츠 파일 쇼츠_${esc(cur)}_${k}.mp4</span></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:14px;align-items:start">
-   ${box("yt","yt","유튜브 제목",k==="mon"?"월요일분 즉시 공개":"08:00 예약")}${box("ytd","yt","유튜브 설명")}${box("ig","ig","인스타그램 캡션","직접 게시")}${box("th","th","스레드 본문","링크는 답글로")}</div>
+   ${box("yt","yt","유튜브 제목",mark(k,"yt")==="pub"?"직접 공개":(k==="mon"?"월요일분 즉시 공개":"08:00 예약"))}${box("ytd","yt","유튜브 설명")}${box("ig","ig","인스타그램 캡션","직접 게시")}${box("th","th","스레드 본문","링크는 답글로")}</div>
   <div class="muted" style="font-size:12.5px;margin-top:12px">버튼·링크·수정은 서버에 바로 저장되어 어느 기기에서나 같게 보입니다. 유튜브 공개 여부는 채널 공개 목록으로 자동 확인합니다.</div>`;
 }
 /* ===== 계정 연동 (기존 화면 유지, 저장은 서버) ===== */
